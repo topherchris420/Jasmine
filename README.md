@@ -4,9 +4,9 @@
 
 Jasmine runs on your machine or server and uses the local or hosted model you connect. Start with a description or template, review the proposed workflow, and test it with your own model and documents.
 
-[Try the live demo](https://jasmine-six-phi.vercel.app/apps/chat/jasmine-demo) · [Quick start](#quick-start) · [Connect a model](#connect-a-model) · [Deploy and share](#deploy-and-share)
+[See the first workflow](https://jasmine-six-phi.vercel.app/first-workflow.html) · [Live chat demo](https://jasmine-six-phi.vercel.app/apps/chat/jasmine-demo) · [Quick start](#quick-start) · [Connect a model](#connect-a-model) · [Deploy and share](#deploy-and-share)
 
-The demo uses the maintainer’s local `LFM3-1.7B` model and depends on the laptop being online. Local development requires Node.js 24 or newer.
+The first workflow is a recorded run with no account, model, or running workspace needed. The separate live chat demo uses the maintainer’s local `LFM3-1.7B` model and depends on the laptop being online. Local development requires Node.js 24 or newer.
 
 <p align="center"><img src="docs/images/describe-plan.png" alt="Jasmine's home page: the request “Build a chatbot that answers questions about my PDFs.” has become a proposed three-step workflow (receive a message, answer from your documents, send the answer) next to a readiness checklist showing the connected model, the pdfs knowledge collection and its embedding model are ready." width="100%"></p>
 

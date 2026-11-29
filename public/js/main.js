@@ -233,7 +233,9 @@ async function start() {
   } catch (error) {
     fill(root, h('main', { class: 'entry-screen', id: 'main' }, h('section', { class: 'entry-card' },
       h('span', { class: 'brand-mark' }, icon('sparkles', 24)), h('h1', {}, 'Your workspace is waiting'),
-      h('p', {}, error.message),
+      h('p', {}, 'Studio could not reach its runtime. You can still inspect a recorded workflow without signing in.'),
+      h('a', { href: '/first-workflow.html', class: 'btn' }, 'See the first workflow'),
+      h('p', { class: 'muted' }, error.message),
       h('p', { class: 'muted' }, 'If you own this workspace, check its runtime connection and hosting settings.'),
       button('Try again', { kind: 'primary', icon: 'refresh', onClick: start }),
       h('a', { href: 'https://github.com/topherchris420/Jasmine/blob/master/docs/VERCEL.md', target: '_blank', rel: 'noopener' }, 'Deployment guide ↗'))));
@@ -257,7 +259,8 @@ function signIn() {
       h('div', { class: 'entry-steps' }, ['01  Build visually', '02  Test every step', '03  Ship your application'].map(text => h('p', {}, text)))),
     h('section', { class: 'entry-card' }, h('span', { class: 'brand-mark' }, icon('sparkles', 24)),
       h('h2', {}, 'Welcome to Jasmine'), h('p', { class: 'muted' }, 'Sign in to your workspace to start building.'), form,
-      h('p', { class: 'small muted' }, 'Your workspace owner provides your access key. This browser receives a secure session; your key is not saved in browser storage.'))));
+      h('p', { class: 'small muted' }, 'Your workspace owner provides your access key. This browser receives a secure session; your key is not saved in browser storage.'),
+      h('a', { href: '/first-workflow.html' }, 'See the first workflow without signing in'))));
   key.focus();
 }
 
