@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Inspect a recorded, model-free run of Jasmine's first API workflow.">
+  <title>Your first workflow · Jasmine</title>
+  <link rel="stylesheet" href="/first-workflow.css">
+</head>
+<body>
+  <header class="masthead">
+    <span class="brand">Jasmine</span>
+    <a href="/">Open workspace</a>
+  </header>
+  <main>
+    <p class="eyebrow">Recorded example · No account required</p>
+    <h1>Your first workflow</h1>
+    <p class="intro">Follow one message through Jasmine's built-in <strong>Your First API</strong> template and see exactly what came back.</p>
+    <p class="notice">This is a real run recorded in a local workspace. The page won't run anything when you open it. The example used no model or external service.</p>
+    <section aria-labelledby="trace">
+      <h2 id="trace">Run trace <span class="status"><span class="sr-only">HTTP </span>200 OK</span></h2>
+      <ol class="trace">
+        <li data-step="request" data-status="success">
+          <div class="step"><h3>Receive a message</h3><span class="success">Succeeded</span></div>
+          <p>The API request supplies a message to the workflow.</p>
+          <pre aria-label="Recorded input"><code id="recorded-input">{
+  "message": "Hello, Jasmine"
+}</code></pre>
+        </li>
+        <li data-step="response" data-status="success">
+          <div class="step"><h3>Return JSON</h3><span class="success">Succeeded</span></div>
+          <p>The workflow returns the original message and adds two fields.</p>
+          <pre aria-label="Recorded output"><code id="recorded-output">{
+  "message": "Hello, Jasmine",
+  "source": "Built with Jasmine",
+  "ready": true
+}</code></pre>
+        </li>
+      </ol>
+    </section>
+    <section class="next" aria-labelledby="make">
+      <h2 id="make">Make one yourself</h2>
+      <p>In your own workspace, start from <strong>Your First API</strong> and change the sample message. You don't need a model for this template.</p>
+      <a href="https://github.com/topherchris420/Jasmine#quick-start">Set up Jasmine locally</a>
+    </section>
+  </main>
+</body>
+</html>
