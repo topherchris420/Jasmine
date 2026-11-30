@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { PDFDocument } from 'pdf-lib';
-import { createCanvas } from '@napi-rs/canvas';
+import { ocrFixture } from './fixtures/ocr-image.ts';
 import { describe, expect, it } from 'vitest';
 import { Jasmine } from '../src/app.ts';
 import { editPdf } from '../src/integrations/documents.ts';
@@ -215,16 +215,10 @@ describe('connected and durable contracts', () => {
 
 describe('PDF image and file contracts', () => {
   it('renders and recognizes a PDF locally and extracts its embedded figure', async () => {
-    const canvas = createCanvas(600, 120),
-      ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, 600, 120);
-    ctx.fillStyle = 'black';
-    ctx.font = '44px sans-serif';
-    ctx.fillText('JASMINE 8787', 15, 80);
+    const { png, width, height } = ocrFixture();
     const doc = await PDFDocument.create(),
-      page = doc.addPage([600, 200]);
-    page.drawImage(await doc.embedPng(canvas.toBuffer('image/png')), { x: 0, y: 40, width: 600, height: 120 });
+      page = doc.addPage([width, height + 80]);
+    page.drawImage(await doc.embedPng(png), { x: 0, y: 40, width, height });
     const pages = await recognizeDocument(await doc.save(), AbortSignal.timeout(25000));
     expect(pages[0]?.text).toContain('8787');
     expect(pages[0]?.figures?.length).toBe(1);

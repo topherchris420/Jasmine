@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
-import { createCanvas } from '@napi-rs/canvas';
+import { ocrFixture } from './fixtures/ocr-image.ts';
 import { Jasmine } from '../src/app.ts';
 import { editPdf } from '../src/integrations/documents.ts';
 import { recognizeDocument } from '../src/integrations/ocr.ts';
@@ -266,14 +266,8 @@ describe('local document intelligence', () => {
     });
   });
   it('recognizes text without network access using bundled OCR data', async () => {
-    const canvas = createCanvas(800, 160),
-      ctx = canvas.getContext('2d');
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, 800, 160);
-    ctx.fillStyle = 'black';
-    ctx.font = '52px sans-serif';
-    ctx.fillText('JASMINE 8787', 30, 95);
-    const pages = await recognizeDocument(canvas.toBuffer('image/png'), AbortSignal.timeout(25000));
+    const { png } = ocrFixture();
+    const pages = await recognizeDocument(png, AbortSignal.timeout(25000));
     expect(pages[0]!.text).toContain('8787');
     expect(pages[0]!.confidence).toBeGreaterThan(0);
     expect(pages[0]!.tsv).toContain('8787');
