@@ -35,9 +35,43 @@ export function composer({ navigate, compact = false, restore = true, onCreated,
   const out = h('div', { class: 'stack-lg', 'aria-live': 'polite' });
   const area = h('textarea', { rows: 3, 'aria-label': 'Describe what you want to build', placeholder: placeholder ?? 'Describe what you want to build. For example: “A chatbot that answers questions about our employee handbook.”', maxlength: 2000 });
   const submit = button('Plan my workflow', { kind: 'primary', icon: 'arrowRight', onClick: () => plan() });
-  const hint = h('span', { class: 'muted small grow' }, 'Review the plan before creating a draft.');
+  const defaultHint = 'Review the plan before creating a draft.';
+  const hint = h('span', { class: 'muted small grow', 'aria-live': 'polite' }, defaultHint);
   const box = h('div', { class: 'compose-box' }, area, h('div', { class: 'compose-foot' }, hint, submit));
   area.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); void plan(); } });
+
+  // The preview can act only on the revision it was computed for. Typing retires
+  // it immediately, including requests that are still waiting on the catalog.
+  let revision = 0;
+  let planning = false;
+  let stored = null;
+  const current = (token, description) => token === revision && area.value.trim() === description;
+
+  function setPlanning(value) {
+    planning = value;
+    submit.disabled = value;
+    if (value) submit.setAttribute('aria-busy', 'true');
+    else submit.removeAttribute('aria-busy');
+  }
+
+  function clearStored() {
+    // Don't erase a plan that another composer has since saved.
+    if (stored && JSON.stringify(recall()) === stored) remember(null);
+    stored = null;
+  }
+
+  function retire() {
+    revision += 1;
+    setPlanning(false);
+    clearStored();
+    fill(out);
+  }
+
+  area.addEventListener('input', () => {
+    const hadPreview = planning || out.childElementCount > 0;
+    retire();
+    if (hadPreview) hint.textContent = 'Description changed. Plan again before creating a draft.';
+  });
 
   const plan = async (opts = {}) => {
     const description = (opts.description ?? area.value).trim();
@@ -46,53 +80,71 @@ export function composer({ navigate, compact = false, restore = true, onCreated,
       area.focus();
       return;
     }
+    if (planning && area.value.trim() === description) return;
+    retire();
+    const token = revision;
     area.value = description;
-    await busy(submit, async () => {
-      fill(out, h('div', { class: 'thinking card' }, h('span', { class: 'spinner' }), h('span', {}, opts.refine ? 'Asking your model to tailor the wording…' : 'Choosing steps from the catalog and checking your workspace…')));
-      try {
-        const result = await api.post('/api/plan', { description, ...(opts.intent ? { intent: opts.intent } : {}), ...(opts.refine ? { refine: true } : {}) }, { timeoutMs: 120_000 });
-        remember({ description, plan: result });
-        await show(result);
-      } catch (e) {
-        fill(out, h('div', { class: 'callout callout-danger' }, icon('alert'), h('div', {}, h('strong', {}, 'Couldn’t plan that'), h('p', {}, e.message))));
-      }
-    });
+    hint.textContent = defaultHint;
+    setPlanning(true);
+    fill(out, h('div', { class: 'thinking card' }, h('span', { class: 'spinner' }), h('span', {}, opts.refine ? 'Asking your model to tailor the wording…' : 'Choosing steps from the catalog and checking your workspace…')));
+    try {
+      const result = await api.post('/api/plan', { description, ...(opts.intent ? { intent: opts.intent } : {}), ...(opts.refine ? { refine: true } : {}) }, { timeoutMs: 120_000 });
+      if (current(token, description)) await show(result, token, description);
+    } catch (e) {
+      if (current(token, description)) fill(out, h('div', { class: 'callout callout-danger' }, icon('alert'), h('div', {}, h('strong', {}, 'Couldn’t plan that'), h('p', {}, e.message))));
+    } finally {
+      if (token === revision) setPlanning(false);
+    }
   };
 
-  const show = async (result) => {
+  const show = async (result, token, description, save = true) => {
     const cat = await catalog().catch(() => ({ byType: new Map() }));
+    if (!current(token, description)) return;
+    if (save) {
+      const value = { description, plan: result };
+      remember(value);
+      stored = JSON.stringify(value);
+    }
+    const valid = (action) => (...args) => {
+      if (current(token, description)) return action(...args);
+    };
     fill(out, planView(result, cat, {
-      onIntent: (intent) => plan({ description: result.description, intent }),
-      onRefine: () => plan({ description: result.description, intent: result.intent.id, refine: true }),
-      onReset: () => { remember(null); fill(out); area.value = ''; area.focus(); },
-      onEdit: () => { area.focus(); area.select(); box.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); },
-      onCreate: async (btn, name) => {
+      onIntent: valid((intent) => plan({ description, intent })),
+      onRefine: valid(() => plan({ description, intent: result.intent.id, refine: true })),
+      onReset: valid(() => { retire(); area.value = ''; area.focus(); }),
+      onEdit: valid(() => { area.focus(); area.select(); box.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); }),
+      onCreate: valid(async (btn, name) => {
         await busy(btn, async () => {
           try {
             const flow = await api.post('/api/flows', { name, definition: result.definition });
-            remember(null);
             toast('Draft created. Nothing is deployed until you choose to.', 'success');
+            // The already approved draft may finish saving, but its response
+            // must not replace a new brief that the author has started.
+            if (!current(token, description)) return;
+            clearStored();
             if (onCreated) onCreated(flow);
             else navigate(`/flows/${encodeURIComponent(flow.id)}?from=plan`);
           } catch (e) {
             toast(e.message, 'error');
           }
         });
-      },
+      }),
     }));
   };
 
   const examples = h('details', { class: 'compose-starters', ...(compact ? { open: true } : {}) },
     h('summary', {}, 'Try an example', icon('chevronDown', 14)),
-    h('div', { class: 'compose-examples' }, EXAMPLES.map((text) => h('button', { type: 'button', class: 'compose-example', onClick: () => { area.value = text; void plan({ description: text }); } }, h('span', {}, text), icon('arrowRight', 14)))));
+    h('div', { class: 'compose-examples' }, EXAMPLES.map((text) => h('button', { type: 'button', class: 'compose-example', onClick: () => void plan({ description: text }) }, h('span', {}, text), icon('arrowRight', 14)))));
 
   const saved = restore && !initial ? recall() : null;
   if (initial) {
     area.value = initial;
-    setTimeout(() => void plan({ description: initial }));
-  } else if (saved?.plan) {
-    area.value = saved.description ?? '';
-    void show(saved.plan);
+    const token = revision;
+    setTimeout(() => { if (current(token, initial.trim())) void plan(); });
+  } else if (saved?.plan && typeof saved.description === 'string') {
+    area.value = saved.description;
+    stored = JSON.stringify(saved);
+    void show(saved.plan, revision, saved.description.trim(), false);
   }
   if (autofocus) setTimeout(() => area.focus());
   return h('div', { class: 'compose' }, box, examples, out);
