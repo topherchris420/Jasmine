@@ -125,3 +125,42 @@ it('let an approved save finish without reopening over a newer brief', async () 
   expect(navigate).not.toHaveBeenCalled();
   expect(mocked.post.mock.calls[1]).toEqual(['/api/flows', { name: 'Draft A', definition: { name: 'Draft A' } }]);
 });
+
+it.each(['success', 'error'])('stop waiting without replacing the brief or showing late %s', async (outcome) => {
+  const old = deferred();
+  const fresh = deferred();
+  mocked.post.mockResolvedValueOnce(result(A, 'Original')).mockReturnValueOnce(old.promise)
+    .mockReturnValueOnce(fresh.promise);
+  const navigate = vi.fn();
+  mount({ navigate });
+  input(A);
+  button('Plan my workflow').click();
+  await preview('Original');
+  button('Tailor the wording with my model').click();
+  const stop = button('Stop waiting');
+  expect(stop).toBeDefined();
+  stop.focus();
+  stop.click();
+  expect(document.activeElement).toBe(area());
+  expect(area().value).toBe(A);
+  expect(button('Plan my workflow').disabled).toBe(false);
+  expect(button('Create workflow')).toBeUndefined();
+  expect(sessionStorage.getItem(STORE)).toBeNull();
+  expect(document.body.textContent).toContain('request may still finish on the server');
+  expect(navigate).not.toHaveBeenCalled();
+
+  button('Plan my workflow').click();
+  // Even a detached stop button must not cancel the pending replacement.
+  stop.click();
+  expect(button('Plan my workflow').disabled).toBe(true);
+  expect(button('Stop waiting')).not.toBe(stop);
+  fresh.resolve(result(A, 'Fresh'));
+  await preview('Fresh');
+  if (outcome === 'success') old.resolve(result(A, 'Obsolete'));
+  else old.reject(new Error('Obsolete'));
+  await settle();
+  expect(document.querySelector('.plan-name').value).toBe('Fresh');
+  expect(JSON.parse(sessionStorage.getItem(STORE)).plan.name).toBe('Fresh');
+  expect(document.body.textContent).not.toContain('Obsolete');
+  expect(mocked.post.mock.calls.map(([path]) => path)).toEqual(['/api/plan', '/api/plan', '/api/plan']);
+});

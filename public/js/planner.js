@@ -86,7 +86,17 @@ export function composer({ navigate, compact = false, restore = true, onCreated,
     area.value = description;
     hint.textContent = defaultHint;
     setPlanning(true);
-    fill(out, h('div', { class: 'thinking card' }, h('span', { class: 'spinner' }), h('span', {}, opts.refine ? 'Asking your model to tailor the wording…' : 'Choosing steps from the catalog and checking your workspace…')));
+    const stop = button('Stop waiting', { onClick: () => {
+      if (!planning || !current(token, description)) return;
+      // Retire the preview locally; there is no provider cancellation contract.
+      retire();
+      hint.textContent = 'Description kept. You can plan again. The previous request may still finish on the server.';
+      area.focus();
+    } });
+    fill(out,
+      h('div', { class: 'thinking card' }, h('span', { class: 'spinner' }), h('span', {}, opts.refine ? 'Asking your model to tailor the wording…' : 'Choosing steps from the catalog and checking your workspace…')),
+      h('div', { class: 'row' }, stop),
+    );
     try {
       const result = await api.post('/api/plan', { description, ...(opts.intent ? { intent: opts.intent } : {}), ...(opts.refine ? { refine: true } : {}) }, { timeoutMs: 120_000 });
       if (current(token, description)) await show(result, token, description);
