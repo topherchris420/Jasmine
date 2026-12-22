@@ -10,11 +10,11 @@ A pilot guide for one team. Allow about twenty minutes, plus the time your model
 4. Choose **Add your documents** and add two or three that people ask about. The sample goes away by itself.
 5. Ask five questions you already know the answers to, and open the source each time. Do this before you share anything.
 
-**The first start** takes a few minutes. If Node.js 24 isn’t on the computer, Jasmine downloads a copy from nodejs.org into its own folder and checks it. It then helps you install [Ollama](https://ollama.com/), offers to download a free model (LFM3 1.7B, about 1 GB) and opens the page.
+**The first start** takes a few minutes. If Node.js 24 isn’t on the computer, Jasmine downloads a copy from nodejs.org into its own folder and checks it. It then helps you install [Ollama](https://ollama.com/), offers to download two free models (about 1.4 GB together) and opens the page.
 
 **Your computer will ask you to confirm it once,** because Jasmine isn’t signed with Apple or Microsoft yet. On a Mac, open **System Settings**, then **Privacy & Security**, and choose **Open Anyway**. On Windows, choose **More info**, then **Run anyway**.
 
-**About the model.** LFM3 is made by Liquid AI. Its licence is free for businesses with less than $10 million in yearly revenue; larger ones need an agreement with Liquid AI or another model. Any model you connect under **Models** works.
+**About the models.** LFM3 1.7B reads the passages and writes the answer. Nomic Embed Text finds passages by meaning, so “throwing up” reaches the rule about vomiting; without it, Jasmine matches words and misses more. LFM3 is made by Liquid AI. Its licence is free for businesses with less than $10 million in yearly revenue; larger ones need an agreement with Liquid AI or another model. Any model you connect under **Models** works.
 
 Jasmine reads PDF, Word, PowerPoint, Excel, HTML, CSV, Markdown and plain text. Adding a file with the same name replaces the earlier version once the new one has been read, so last year’s handbook doesn’t show up as a contradiction.
 

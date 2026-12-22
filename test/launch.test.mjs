@@ -10,7 +10,7 @@ describe('Start Jasmine', () => {
   it('tells a missing Ollama from one without a model that can write', async () => {
     expect(await ollamaModels('http://127.0.0.1:1')).toBe('none');
     const base = await serve((_req, res) => res.end(JSON.stringify({ models: [{ name: 'nomic-embed-text:latest' }] })));
-    expect(await ollamaModels(base)).toEqual([]);
+    expect(await ollamaModels(base)).toEqual({ write: [], search: ['nomic-embed-text:latest'] });
   });
 
   it('follows a download to its end', async () => {

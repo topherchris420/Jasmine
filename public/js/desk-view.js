@@ -269,7 +269,7 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
   async function copy(r) {
     const lines = [r.question, '', r.outcome === 'conflict' ? 'The documents disagree:' : r.answer, '', ...r.citations.map((c) => `${placeOf(c)}: “${c.quote.replace(/\s*\n\s*/g, ' ')}”`)];
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
+      await copyText(lines.join('\n'));
       toast('Copied with its source', 'success', 2500);
     } catch {
       toast('Your browser blocked copying. Select the text instead.', 'error');
@@ -289,6 +289,20 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
     setHint(...text) { fill(hint, ...text); },
     destroy() { working?.abort(); document.removeEventListener('keydown', shortcut); },
   };
+}
+
+/** Browsers offer the clipboard only over HTTPS or on this computer. A team link on an office network is neither. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext !== false) return navigator.clipboard.writeText(text);
+  const back = document.activeElement;
+  const box = h('textarea', { readonly: true, 'aria-hidden': 'true', style: { position: 'fixed', top: '0', opacity: '0' } });
+  box.value = text;
+  document.body.append(box);
+  box.select();
+  const copied = document.execCommand('copy');
+  box.remove();
+  back?.focus?.({ preventScroll: true });
+  if (!copied) throw new Error('Copying is blocked');
 }
 
 /** Reads a desk event stream (`progress`, then `answer` or `failed`). */

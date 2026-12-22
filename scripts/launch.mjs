@@ -8,16 +8,20 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 
 export const MODEL = 'lfm3:1.7b';
+/** Finds passages by meaning, so “throwing up” reaches the rule about vomiting. */
+export const SEARCH_MODEL = 'nomic-embed-text';
+const EMBEDS = /embed|minilm|bge|rerank/i;
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const say = (text = '') => process.stdout.write(`${text}\n`);
 
-/** `none` when Ollama does not answer, otherwise the names of its models that can write. */
+/** `none` when Ollama does not answer, otherwise which of its models can write and which can search. */
 export async function ollamaModels(base) {
   try {
     const res = await fetch(`${base}/api/tags`, { signal: AbortSignal.timeout(2500) });
     if (!res.ok) return 'none';
     const { models = [] } = await res.json();
-    return models.map((m) => m.name).filter((name) => typeof name === 'string' && !/embed|minilm|bge|rerank/i.test(name));
+    const names = models.map((m) => m.name).filter((name) => typeof name === 'string');
+    return { write: names.filter((name) => !EMBEDS.test(name)), search: names.filter((name) => EMBEDS.test(name)) };
   } catch {
     return 'none';
   }
@@ -82,11 +86,20 @@ async function prepareModel(base, ask, open) {
     say('Waiting for Ollama to start. Close this window if you would rather stop.');
     while ((models = await ollamaModels(base)) === 'none') await new Promise((r) => setTimeout(r, 2000));
   }
-  if (models.length) return say(`Using Ollama on this computer (${models[0]}).`);
-  if (!(await ask(`Download the free ${MODEL} model? It is about 1 GB and is kept by Ollama. [Y/n] `))) return say('Skipped. You can connect a model later, on the page that opens.');
-  let shown = -1;
-  await pullModel(base, MODEL, (percent) => { if (percent > shown) { shown = percent; process.stdout.write(`\rDownloading ${MODEL}: ${percent}%`); } });
-  say(`\rDownloaded ${MODEL}.          `);
+  const missing = [...(models.write.length ? [] : [MODEL]), ...(models.search.length ? [] : [SEARCH_MODEL])];
+  if (models.write.length) say(`Using Ollama on this computer (${models.write[0]}).`);
+  if (!missing.length) return undefined;
+  const question = models.write.length
+    ? 'Download a small free model that helps Jasmine find the right page? It is about 0.3 GB. [Y/n] '
+    : 'Download the free models Jasmine uses? They are about 1.4 GB and are kept by Ollama. [Y/n] ';
+  if (!models.write.length) say(`${MODEL} is made by Liquid AI. Its licence is free for businesses with less than $10 million in yearly revenue.`);
+  if (!(await ask(question))) return say(models.write.length ? 'Skipped. Jasmine will match words instead.' : 'Skipped. You can connect a model later, on the page that opens.');
+  for (const model of missing) {
+    let shown = -1;
+    await pullModel(base, model, (percent) => { if (percent > shown) { shown = percent; process.stdout.write(`\rDownloading ${model}: ${percent}%`); } });
+    say(`\rDownloaded ${model}.          `);
+  }
+  return undefined;
 }
 
 async function main() {

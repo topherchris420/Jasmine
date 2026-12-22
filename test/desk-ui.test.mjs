@@ -66,6 +66,20 @@ describe('an answer and its evidence', () => {
     expect(text()).toContain('It may not answer your question.');
   });
 
+  it('copies on an office network too, where the browser withholds its clipboard', async () => {
+    let copied = '';
+    vi.stubGlobal('isSecureContext', false);
+    document.execCommand = () => { copied = document.activeElement?.value || document.querySelector('body > textarea')?.value; return true; };
+    try {
+      await open(state(), result());
+      await ask('How long do I have?');
+      await vi.waitFor(() => expect(document.querySelector('.answer-text')).toBeTruthy());
+      click('Copy with source');
+      await vi.waitFor(() => expect(copied).toContain('Handbook, page 3: “Claim within 30 days.”'));
+      expect(document.querySelector('body > textarea')).toBeNull();
+    } finally { delete document.execCommand; vi.unstubAllGlobals(); }
+  });
+
   it('puts hostile document and model text on the page as text', async () => {
     const evil = '<img src=x onerror="window.owned=1"><script>window.owned=1</script>';
     await open(state(), result({ answer: evil, citations: [cite({ title: evil, passage: evil, quote: evil, start: 0, end: evil.length })] }));
