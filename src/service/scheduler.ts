@@ -3,7 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { JasmineDb } from '../db/database.ts';
 import { toEngineError } from '../errors.ts';
-import { extractDocument } from '../vector/extract.ts';
+import { readDocument } from '../vector/extract.ts';
 import { matches, nextRun, parseCron, type CronSchedule } from './cron.ts';
 import type { DeployedVersion, DeploymentRegistry } from './deployments.ts';
 import type { RunService } from './runs.ts';
@@ -157,7 +157,7 @@ export class Scheduler {
         let content = '';
         let format = 'text';
         try {
-          const doc = extractDocument(await readFile(file), { filename: file });
+          const doc = await readDocument(await readFile(file), { filename: file });
           content = doc.rows && doc.format === 'csv' ? JSON.stringify(doc.rows) : doc.pages.join('\n\n');
           format = doc.format;
         } catch (e) {

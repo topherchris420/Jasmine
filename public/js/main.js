@@ -3,6 +3,7 @@ import { button, fill, h, icon, modal, toast } from './ui.js';
 import { openCreate } from './pages/flows.js';
 
 const NAV = [
+  { path: '/ask', label: 'Ask your handbook', icon: 'ask' },
   { path: '/', label: 'Home', icon: 'sparkles' },
   { path: '/jasmine', label: 'About Jasmine', icon: 'eye' },
   { section: 'Build' },
@@ -24,6 +25,7 @@ const NAV = [
 const ROUTES = [
   { pattern: /^\/studio(\/.*)?$/, redirect: '/flows' },
   { pattern: /^\/$/, load: () => import('./pages/overview.js') },
+  { pattern: /^\/ask$/, load: () => import('./pages/ask.js') },
   { pattern: /^\/setup$/, load: () => import('./pages/setup.js') },
   { pattern: /^\/jasmine$/, load: () => import('./pages/jasmine.js') },
   { pattern: /^\/templates$/, load: () => import('./pages/templates.js') },
@@ -233,8 +235,8 @@ async function start() {
   } catch (error) {
     fill(root, h('main', { class: 'entry-screen', id: 'main' }, h('section', { class: 'entry-card' },
       h('span', { class: 'brand-mark' }, icon('sparkles', 24)), h('h1', {}, 'Your workspace is waiting'),
-      h('p', {}, 'Studio could not reach its runtime. You can still inspect a recorded workflow without signing in.'),
-      h('a', { href: '/first-workflow.html', class: 'btn' }, 'See the first workflow'),
+      h('p', {}, 'Studio could not reach its runtime. You can still ask a sample handbook without signing in.'),
+      h('a', { href: '/answer-desk.html', class: 'btn' }, 'Ask a sample handbook'),
       h('p', { class: 'muted' }, error.message),
       h('p', { class: 'muted' }, 'If you own this workspace, check its runtime connection and hosting settings.'),
       button('Try again', { kind: 'primary', icon: 'refresh', onClick: start }),
@@ -260,7 +262,7 @@ function signIn() {
     h('section', { class: 'entry-card' }, h('span', { class: 'brand-mark' }, icon('sparkles', 24)),
       h('h2', {}, 'Welcome to Jasmine'), h('p', { class: 'muted' }, 'Sign in to your workspace to start building.'), form,
       h('p', { class: 'small muted' }, 'Your workspace owner provides your access key. This browser receives a secure session; your key is not saved in browser storage.'),
-      h('a', { href: '/first-workflow.html' }, 'See the first workflow without signing in'))));
+      h('a', { href: '/answer-desk.html' }, 'Ask a sample handbook without signing in'))));
   key.focus();
 }
 
@@ -270,6 +272,7 @@ async function commandPalette() {
   let active = 0;
   const results = h('div', { class: 'command-results', role: 'listbox', id: 'command-results', 'aria-label': 'Results' });
   const actions = [
+    { group: 'Actions', label: 'Ask your handbook a question', icon: 'ask', run: () => navigate('/ask') },
     { group: 'Actions', label: 'Describe a new workflow', icon: 'wand', run: () => openCreate(navigate, 'describe') },
     { group: 'Actions', label: 'Connect a model', icon: 'models', run: () => navigate('/setup?path=connect') },
     { group: 'Actions', label: 'Start from a template', icon: 'compass', run: () => navigate('/templates') },

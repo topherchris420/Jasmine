@@ -29,17 +29,18 @@ describe('connected and durable contracts', () => {
     try {
       app.project.setSecret('KEPT', 'existing-secret');
       await app.workspace.save('kept', 'Existing flow', echo());
-      for (const table of ['execution_keys','execution_state','response_cache','run_feedback','oauth_states','browser_sessions','assistant_changes']) app.db.sqlite.exec(`DROP TABLE ${table}`);
+      for (const table of ['execution_keys','execution_state','response_cache','run_feedback','oauth_states','browser_sessions','assistant_changes','desk_marks']) app.db.sqlite.exec(`DROP TABLE ${table}`);
       app.db.sqlite.exec('DROP INDEX runs_api_key; ALTER TABLE runs DROP COLUMN api_key_id');
       app.db.run('DELETE FROM schema_migrations WHERE version>=3');
       await app.close(); app = await Jasmine.create(config);
       expect(app.project.secrets()['KEPT']).toBe('existing-secret');
       expect(app.workspace.get('kept')?.name).toBe('Existing flow');
-      expect(app.db.get<{version:number}>('SELECT MAX(version) AS version FROM schema_migrations')?.version).toBe(6);
+      expect(app.db.get<{version:number}>('SELECT MAX(version) AS version FROM schema_migrations')?.version).toBe(7);
       expect(app.db.all<{ name: string }>('PRAGMA table_info(runs)').map((c) => c.name)).toContain('api_key_id');
       expect(app.db.all('SELECT * FROM assistant_changes')).toEqual([]);
       expect(app.db.all('SELECT * FROM oauth_states')).toEqual([]);
       expect(app.db.all('SELECT * FROM browser_sessions')).toEqual([]);
+      expect(app.db.all('SELECT * FROM desk_marks')).toEqual([]);
     } finally { await app.close(); await rm(dir,{recursive:true,force:true}); }
   });
 

@@ -44,6 +44,7 @@ export const NODE_GUIDE: Record<string, NodeGuide> = {
   agentNode: { summary: 'Lets your model plan, delegate to specialist paths and combine their results.', keywords: ['agent', 'supervisor', 'planner', 'delegate', 'multi-agent'] },
   agentLoopEndNode: { summary: 'Collects specialist results for the supervising agent.' },
   RAGNode: { summary: 'Searches your documents for relevant passages, then answers with your model and cites them.', keywords: ['rag', 'knowledge', 'documents', 'pdf', 'retrieve', 'answer', 'cite', 'question', 'docs'] },
+  evidenceAnswerNode: { summary: 'Answers from your documents only when it can quote the passage, and says when they conflict or do not answer.', keywords: ['sop', 'handbook', 'policy', 'procedure', 'evidence', 'cite', 'source', 'answer', 'conflict', 'documents', 'knowledge'] },
   selfNode: { summary: 'Tells your model who Jasmine is, what she can do here and what she cannot.', keywords: ['self', 'about', 'identity', 'persona', 'who are you', 'introspection', 'status', 'aware', 'jasmine'] },
   ImageGenNode: { summary: 'Creates an image from a text description with an image model you host.', keywords: ['image', 'picture', 'art', 'draw', 'diffusion'] },
   chunkNode: { summary: 'Splits long text into smaller passages that search can work with.', keywords: ['split', 'chunk', 'passages', 'segment'] },
@@ -90,9 +91,9 @@ export const NODE_GUIDE: Record<string, NodeGuide> = {
 };
 
 /** Which catalog nodes need which workspace resources. Shared by the planner, templates and readiness checks. */
-export const NEEDS_CHAT_MODEL = new Set(['LLMNode', 'multiModalLLMNode', 'InstructorLLMNode', 'agentClassifierNode', 'agentNode', 'RAGNode', 'mcpNode']);
-export const NEEDS_EMBEDDINGS = new Set(['RAGNode', 'searchNode', 'hybridSearchNode', 'vectorizeNode', 'IndexNode', 'vectorNode', 'memoryNode', 'memoryRetrieveNode']);
-export const READS_COLLECTION = new Set(['RAGNode', 'searchNode', 'hybridSearchNode', 'fullTextSearchNode']);
+export const NEEDS_CHAT_MODEL = new Set(['LLMNode', 'multiModalLLMNode', 'InstructorLLMNode', 'agentClassifierNode', 'agentNode', 'RAGNode', 'evidenceAnswerNode', 'mcpNode']);
+export const NEEDS_EMBEDDINGS = new Set(['RAGNode', 'evidenceAnswerNode', 'searchNode', 'hybridSearchNode', 'vectorizeNode', 'IndexNode', 'vectorNode', 'memoryNode', 'memoryRetrieveNode']);
+export const READS_COLLECTION = new Set(['RAGNode', 'evidenceAnswerNode', 'searchNode', 'hybridSearchNode', 'fullTextSearchNode']);
 export const WRITES_COLLECTION = new Set(['IndexNode', 'vectorNode']);
 export const SCHEDULED_TRIGGERS = new Set(['cronNode', 'localFolderNode', 'sourceTriggerNode']);
 export const PUBLIC_WIDGET_TRIGGERS = new Set(['chatTriggerNode', 'searchTriggerNode', 'askTriggerNode']);

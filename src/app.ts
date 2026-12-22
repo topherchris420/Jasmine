@@ -24,6 +24,7 @@ import { ConnectionService } from './service/connections.ts';
 import { CredentialStore } from './service/credentials.ts';
 import { DeploymentRegistry, SqliteDeploymentStore } from './service/deployments.ts';
 import { FileStore } from './service/files.ts';
+import { AnswerDesk } from './service/desk.ts';
 import { KnowledgeService } from './service/knowledge.ts';
 import { KnowledgePacks } from './service/packs.ts';
 import { ProjectStore } from './service/project.ts';
@@ -88,6 +89,7 @@ export class Jasmine {
   readonly mailhook: MailhookService;
   readonly knowledge: KnowledgeService;
   readonly packs: KnowledgePacks;
+  readonly desk: AnswerDesk;
   readonly self: SelfModel;
   readonly chat: ChatStore;
   readonly prompts: PromptStore;
@@ -156,6 +158,7 @@ export class Jasmine {
     });
     this.knowledge = new KnowledgeService(this.db, this.vectors, this.llm, this.files, this.services.fetch);
     this.packs = new KnowledgePacks(this, VERSION);
+    this.desk = new AnswerDesk(this);
     this.self = new SelfModel(this);
     this.chat = new ChatStore(this.db);
     this.prompts = new PromptStore(this.db);

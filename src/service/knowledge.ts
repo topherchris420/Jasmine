@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { json, parseJson, type JasmineDb } from '../db/database.ts';
+import { isHeading, unwrapLines } from './evidence.ts';
 import { EngineError, toEngineError } from '../errors.ts';
 import { crawl, scrapePage } from '../integrations/web.ts';
 import { embed, type LLMRouter, type ModelRef } from '../llm/router.ts';
 import { chunkText } from '../vector/chunking.ts';
-import { extractDocument } from '../vector/extract.ts';
+import { readDocument, type DocumentFormat } from '../vector/extract.ts';
 import type { VectorStore } from '../vector/store.ts';
 import type { FileStore } from './files.ts';
 
@@ -36,11 +37,15 @@ export interface IngestRequest {
   chunkOverlap?: number;
   crawlLimit?: number;
   crawlDepth?: number;
+  /** Split at headings and record each passage's section, without overlap, so a passage can be cited and read in order. */
+  sections?: boolean;
 }
 
 interface Row { id: string; collection: string; title: string; source: string; mime: string | null; bytes: number; chunks: number; status: string; error: string | null; metadata: string; created_at: string; updated_at: string }
 
-interface Section { title: string; source: string; text: string; page?: number; url?: string }
+interface Section { title: string; source: string; text: string; page?: number; unit?: 'page' | 'slide' | 'sheet' | 'row'; section?: string; url?: string }
+
+const UNIT: Partial<Record<DocumentFormat, Section['unit']>> = { pdf: 'page', pptx: 'slide', xlsx: 'sheet' };
 
 /** Knowledge-base ingestion: extract → chunk → embed (collection's model) → index, tracked per document. */
 export class KnowledgeService {
@@ -182,17 +187,22 @@ export class KnowledgeService {
   private async process(id: string, req: IngestRequest, title: string, cancel: AbortSignal): Promise<DocumentView> {
     const signal = AbortSignal.any([cancel, AbortSignal.timeout(30 * 60_000)]);
     try {
-      const sections = await this.sections(req, title, signal);
+      const whole = await this.sections(req, title, signal);
+      // A scanned page inside a readable PDF would otherwise go missing without a word.
+      const unreadable = req.sections ? whole.flatMap((s) => (s.unit === 'page' && !s.text.trim() ? [s.page] : [])) : [];
+      if (unreadable.length) this.db.run('UPDATE documents SET metadata = ? WHERE id = ?', json({ ...(req.metadata ?? {}), unreadablePages: unreadable }), id);
+      const sections = req.sections ? whole.flatMap((s) => (s.unit === 'page' ? byTopic(s) : bySection(s))) : whole;
       const size = Math.min(Math.max(Math.trunc(req.chunkSize ?? 1000), 100), 8000);
-      const overlap = Math.min(Math.max(Math.trunc(req.chunkOverlap ?? Math.round(size * 0.15)), 0), size - 1);
+      const overlap = Math.min(Math.max(Math.trunc(req.chunkOverlap ?? (req.sections ? 0 : Math.round(size * 0.15))), 0), size - 1);
       const chunks: { text: string; metadata: Record<string, unknown> }[] = [];
       for (const section of sections) {
         chunkText(section.text, { chunkSize: size, chunkOverlap: overlap }).forEach((text, i) => {
           chunks.push({
-            text,
+            // A cited passage is found by its title and section too, though its content is only its own words.
+            text: req.sections ? [section.title, section.section, text].filter(Boolean).join('\n') : text,
             metadata: {
-              content: text, title: section.title, source: section.url ?? section.source, documentId: id, chunk: i,
-              ...(section.page !== undefined ? { page: section.page } : {}), ...(req.metadata ?? {}),
+              content: text, title: section.title, source: section.url ?? section.source, documentId: id, chunk: req.sections ? chunks.length : i,
+              ...(section.page !== undefined ? { page: section.page } : {}), ...(section.unit ? { unit: section.unit } : {}), ...(section.section ? { section: section.section } : {}), ...(req.metadata ?? {}),
             },
           });
         });
@@ -220,11 +230,13 @@ export class KnowledgeService {
         return [{ title, source: 'text', text: req.text! }];
       case 'file': {
         const file = await this.files.read(req.fileId!);
-        const doc = extractDocument(file.bytes, { filename: file.name, mime: file.mime });
+        const doc = await readDocument(file.bytes, { filename: file.name, mime: file.mime, headings: !!req.sections }, signal);
         if (doc.format === 'csv' && doc.rows) {
-          return doc.rows.map((row, i) => ({ title, source: file.name, page: i + 1, text: Object.entries(row).map(([k, v]) => `${k}: ${String(v)}`).join('\n') }));
+          return doc.rows.map((row, i) => ({ title, source: file.name, page: i + 1, unit: 'row' as const, text: Object.entries(row).map(([k, v]) => `${k}: ${String(v)}`).join('\n') }));
         }
-        return doc.pages.map((text, i) => ({ title, source: file.name, text, ...(doc.pages.length > 1 ? { page: i + 1 } : {}) }));
+        const unit = UNIT[doc.format];
+        const pages = req.sections && unit === 'page' ? withoutRunningLines(doc.pages) : doc.pages;
+        return pages.map((text, i) => ({ title, source: file.name, text, ...(doc.pages.length > 1 || unit === 'page' ? { page: i + 1 } : {}), ...(unit ? { unit } : {}) }));
       }
       case 'url': {
         const page = await scrapePage(req.url!, { fetch: this.fetchImpl, signal });
@@ -236,6 +248,66 @@ export class KnowledgeService {
       }
     }
   }
+}
+
+/** Drops a header or footer line that repeats on most pages, page numbers aside, so it is not quoted as part of a rule. */
+function withoutRunningLines(pages: string[]): string[] {
+  if (pages.length < 3) return pages;
+  const key = (line: string | undefined) => (line ?? '').trim().replace(/\d+/g, '#');
+  const split = pages.map((p) => p.trim().split('\n'));
+  const repeated = (at: number) => {
+    const counts = new Map<string, number>();
+    for (const lines of split) if (lines.length > 2) counts.set(key(lines.at(at)), (counts.get(key(lines.at(at))) ?? 0) + 1);
+    const [line, count] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    return line && count > pages.length / 2 ? line : undefined;
+  };
+  const [top, bottom] = [repeated(0), repeated(-1)];
+  return split.map((lines) => lines.slice(top && key(lines[0]) === top ? 1 : 0, bottom && key(lines.at(-1)) === bottom ? -1 : undefined).join('\n'));
+}
+
+/**
+ * Splits a PDF page before each line that reads like a heading, so a passage covers one topic. A PDF does not say which
+ * lines are headings, so the line stays in the passage and is not claimed as a section.
+ */
+function byTopic(page: Section): Section[] {
+  const lines = unwrapLines(page.text.replace(/\r\n?/g, '\n')).split('\n');
+  const topics: string[][] = [[]];
+  lines.forEach((line, i) => {
+    const next = lines.slice(i + 1).find((l) => l.trim());
+    const before = lines.slice(0, i).findLast((l) => l.trim());
+    if (isHeading(line.trim()) && next && !isHeading(next.trim()) && (!before || /[.?!:;]["'”’)]?$/.test(before.trim()))) topics.push([]);
+    topics.at(-1)!.push(line);
+  });
+  return topics.map((t) => ({ ...page, text: t.join('\n').trim() })).filter((s) => s.text);
+}
+
+/** Splits a section at its `#` headings. The heading becomes the passage's section; a lone top-level title does not. */
+function bySection(whole: Section): Section[] {
+  const out: Section[] = [];
+  const trail: string[] = [];
+  let lines: string[] = [];
+  let fence = false;
+  const flush = () => {
+    const text = lines.join('\n').trim();
+    const section = trail.filter(Boolean).join(' › ');
+    if (text) out.push({ ...whole, text, ...(section ? { section } : {}) });
+    lines = [];
+  };
+  const titles = whole.text.match(/^# .+$/gm) ?? [];
+  for (const line of whole.text.replace(/\r\n?/g, '\n').split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    const heading = fence ? null : /^(#{1,6})\s+(.+?)\s*#*$/.exec(line);
+    if (!heading) {
+      lines.push(line);
+      continue;
+    }
+    flush();
+    const level = heading[1]!.length;
+    trail.length = level - 1;
+    trail[level - 1] = level === 1 && titles.length === 1 ? '' : heading[2]!.replace(/[*`_]/g, '').trim().slice(0, 120);
+  }
+  flush();
+  return out;
 }
 
 function view(r: Row): DocumentView {

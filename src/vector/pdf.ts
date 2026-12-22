@@ -286,6 +286,8 @@ function skipWs(s: string, i: number): number {
 interface Font {
   bytesPerCode: 1 | 2;
   map: Map<number, string> | undefined;
+  /** For single-byte codes the map does not cover. */
+  decoder?: TextDecoder;
 }
 
 function parseCMap(text: string): { map: Map<number, string>; bytes: 1 | 2 } {
@@ -331,10 +333,20 @@ function fontsFor(doc: PdfDocument, page: PdfDict): Map<string, Font> {
     const cmapStream = doc.streamOf(font['ToUnicode']);
     if (cmapStream) {
       const { map, bytes } = parseCMap(cmapStream.toString('latin1'));
-      fonts.set(name, { bytesPerCode: type0 ? 2 : bytes, map });
-    } else fonts.set(name, { bytesPerCode: type0 ? 2 : 1, map: undefined });
+      fonts.set(name, { bytesPerCode: type0 ? 2 : bytes, map, ...(type0 || bytes === 2 ? {} : { decoder: baseEncoding(doc, font) }) });
+    } else fonts.set(name, { bytesPerCode: type0 ? 2 : 1, map: undefined, ...(type0 ? {} : { decoder: baseEncoding(doc, font) }) });
   }
   return fonts;
+}
+
+const WINDOWS = new TextDecoder('windows-1252');
+const MACINTOSH = new TextDecoder('macintosh');
+
+/** A simple font without a ToUnicode map names its encoding, or relies on the reader's: Windows in nearly every file. */
+function baseEncoding(doc: PdfDocument, font: PdfDict): TextDecoder {
+  const encoding = doc.resolve(font['Encoding']);
+  const base = isDict(encoding) ? doc.resolve(encoding['BaseEncoding']) : encoding;
+  return isName(base) && base.name === 'MacRomanEncoding' ? MACINTOSH : WINDOWS;
 }
 
 function decodeText(bytes: string, font: Font | undefined): string {
@@ -348,7 +360,8 @@ function decodeText(bytes: string, font: Font | undefined): string {
   } else {
     for (let i = 0; i < bytes.length; i++) {
       const code = bytes.charCodeAt(i);
-      out += font.map?.get(code) ?? String.fromCharCode(code);
+      // Codes 128–159 are curly quotes, dashes and bullets there; read as Unicode they are invisible control characters.
+      out += font.map?.get(code) ?? (code >= 0x80 && font.decoder ? font.decoder.decode(Uint8Array.of(code)) : String.fromCharCode(code));
     }
   }
   return out;

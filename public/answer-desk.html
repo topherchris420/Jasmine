@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask a sample handbook · Jasmine</title>
+  <meta name="description" content="Ask a fictional shop's handbook and see each answer beside the passage it came from. Recorded answers, no account.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/desk.css">
+  <script type="module" src="/js/answer-desk.js"></script>
+</head>
+<body class="plain-page">
+  <a class="skip-link" href="#main">Skip to the question</a>
+  <header class="plain-top">
+    <a class="brand" href="/">Jasmine</a>
+    <a href="#yours">Use your own documents</a>
+  </header>
+  <main id="main" class="desk-page">
+    <header class="desk-head">
+      <div>
+        <h1>Ask a sample handbook</h1>
+        <p>Every answer opens the passage it came from. When the documents disagree or don’t say, Jasmine tells you.</p>
+      </div>
+    </header>
+    <div class="desk-note"><p id="recorded"><strong>These are recorded answers.</strong> No model runs on this page, and the shop and its rules are fictional.</p></div>
+    <div id="desk"></div>
+    <noscript>This sample needs JavaScript. The three documents it uses are linked below: <a href="/sample/employee-handbook.pdf">Employee handbook</a>, <a href="/sample/opening-closing-checklist.md">Opening and closing checklist</a>, <a href="/sample/purchasing-guide.md">Purchasing and travel guide</a>.</noscript>
+  </main>
+  <section class="plain-foot" id="yours" aria-labelledby="yours-title">
+    <div class="yours">
+      <div>
+        <h2 id="yours-title">Now ask your own</h2>
+        <p>Jasmine runs on your computer with a model you choose. With a local model, your documents and questions never leave it.</p>
+        <p id="here" hidden><a class="btn btn-primary btn-lg" href="/ask">Add your documents</a></p>
+      </div>
+      <div>
+        <ol>
+          <li><a href="https://github.com/topherchris420/Jasmine/archive/refs/heads/master.zip">Download Jasmine</a> and unzip it.</li>
+          <li>Double-click <strong>Start Jasmine.command</strong> on a Mac, or <strong>Start Jasmine.bat</strong> on Windows.</li>
+          <li>Drop in a handbook, checklist or PDF, and ask.</li>
+        </ol>
+        <p>The first start takes a few minutes and downloads about 2.4 GB of free models. Your computer will <a href="https://github.com/topherchris420/Jasmine/blob/master/docs/ANSWER_DESK.md#set-it-up" rel="noopener">ask you to confirm it once</a>.</p>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

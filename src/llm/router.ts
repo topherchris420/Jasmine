@@ -93,9 +93,14 @@ export class ModelRouter implements LLMRouter {
     return models;
   }
 
-  async resolve(ref: ModelRef, purpose: ModelPurpose, signal?: AbortSignal): Promise<ResolvedModel> {
-    const named = (ref.connection ? this.get(ref.connection) : undefined)
+  /** The connection a reference names, if it names one here. */
+  named(ref: ModelRef): ConnectionHandle | undefined {
+    return (ref.connection ? this.get(ref.connection) : undefined)
       ?? (ref.provider ? this.get(ref.provider) ?? this.connections.find((c) => c.kind.toLowerCase() === ref.provider!.toLowerCase()) : undefined);
+  }
+
+  async resolve(ref: ModelRef, purpose: ModelPurpose, signal?: AbortSignal): Promise<ResolvedModel> {
+    const named = this.named(ref);
     const conn = named ?? this.defaultFor(purpose);
     if (!conn) throw new EngineError('PROVIDER', 'No model connection is configured; add one under Models');
     const fallback = purpose === 'chat' ? conn.chatModel : conn.embeddingModel;

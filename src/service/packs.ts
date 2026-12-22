@@ -140,7 +140,7 @@ async function docsPack(app: Jasmine, version: string): Promise<KnowledgePack> {
   documents.push({
     id: `${DOCS_PACK}:planner`,
     title: 'What Jasmine builds from a description',
-    url: `${REPOSITORY}/blob/master/README.md#what-you-can-build`,
+    url: `${REPOSITORY}/blob/master/docs/GUIDE.md#what-you-can-build`,
     text: `When you describe an application on the home page, my planner recognizes ${Object.keys(INTENTS).length} kinds of application: ${Object.values(INTENTS).join('; ')}. Planning is deterministic and pattern-based: steps come only from my catalog of executable steps, and a request outside these patterns gets a general model-powered API as a labelled best guess. A connected model may tailor names, instructions and categories, but it cannot add steps.`,
     metadata: { kind: 'jasmine-planner' },
   });

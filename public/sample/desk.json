@@ -1,0 +1,463 @@
+{
+ "recorded": {
+  "model": "LFM3 1.7B",
+  "date": "2026-12-22"
+ },
+ "documents": [
+  {
+   "id": "d1",
+   "title": "Employee handbook",
+   "original": "/sample/employee-handbook.pdf",
+   "passages": [
+    {
+     "id": "d1-1",
+     "text": "Welcome to Tallow & Reed\nThis handbook is a fictional document made for the Jasmine sample. Tallow & Reed is not a real shop, and none of these rules apply to a real job.",
+     "location": {
+      "label": "Page 1",
+      "page": 1,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-2",
+     "text": "Your first week\nOn your first day, ask for the shop manager at the front counter. They will give you a door code, a locker and an apron. You will work beside a shift lead for your first five shifts. You can run a register on your own after your shift lead has signed your training card.",
+     "location": {
+      "label": "Page 1",
+      "page": 1,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-3",
+     "text": "Schedules\nThe schedule for the next two weeks is posted every Thursday by noon. To swap a shift, agree it with a coworker and tell your shift lead before the shift starts.",
+     "location": {
+      "label": "Page 1",
+      "page": 1,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-4",
+     "text": "Sick days\nIf you are sick, call your shift lead at least two hours before your shift starts. Do not send a text message or an email. If your shift lead does not answer, call the shop manager. You need a doctor’s note if you are away for more than three days in a row. Bring it on the day you come back.",
+     "location": {
+      "label": "Page 2",
+      "page": 2,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-5",
+     "text": "Vacation\nFull-time staff earn 15 days of paid vacation each year. Ask for vacation at least three weeks ahead, in writing, and wait for the shop manager to approve it before you book travel. Up to five unused days carry over into the next year. They expire on March 31.",
+     "location": {
+      "label": "Page 2",
+      "page": 2,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-6",
+     "text": "Pay\nPay day is every second Friday. If your pay looks wrong, tell the shop manager before the next pay day.",
+     "location": {
+      "label": "Page 3",
+      "page": 3,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-7",
+     "text": "Expenses\nIf you buy something for the shop with your own money, submit your expense claim within 30 days of the purchase. Attach the receipt. Claims without a receipt are not paid.",
+     "location": {
+      "label": "Page 3",
+      "page": 3,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-8",
+     "text": "Staff discount\nStaff get 20% off most items. The discount is for you and people in your household. Another person must ring up your purchase.",
+     "location": {
+      "label": "Page 3",
+      "page": 3,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-9",
+     "text": "Accidents and injuries\nIf someone is badly hurt, call emergency services first. Then tell the shift lead. Report every injury to your shift lead before the end of your shift, even if it seems small. The shift lead fills in the incident form with you.",
+     "location": {
+      "label": "Page 4",
+      "page": 4,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-10",
+     "text": "Phones\nKeep your phone in your locker while you are on the shop floor. You can use it on breaks and in the staff room.",
+     "location": {
+      "label": "Page 4",
+      "page": 4,
+      "unit": "page"
+     }
+    },
+    {
+     "id": "d1-11",
+     "text": "Ladders\nFinish ladder training before you use a ladder taller than two steps. A coworker must hold any ladder that is not attached to a shelf.",
+     "location": {
+      "label": "Page 4",
+      "page": 4,
+      "unit": "page"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Opening and closing checklist",
+   "original": "/sample/opening-closing-checklist.md",
+   "passages": [
+    {
+     "id": "d2-1",
+     "text": "A fictional document for the Jasmine sample. Tallow & Reed is not a real shop.",
+     "location": null
+    },
+    {
+     "id": "d2-2",
+     "text": "The opening lead arrives 30 minutes before the doors open.\n\n- Turn off the alarm at the panel by the back door. You have 45 seconds.\n- Walk the shop floor and clear anything on the ground.\n- Count the till. It should hold $150 in small notes and coins.\n- Unlock the front doors at 9:00.",
+     "location": {
+      "label": "Opening the shop",
+      "section": "Opening the shop"
+     }
+    },
+    {
+     "id": "d2-3",
+     "text": "The closing lead is the last person out. Do these in order.\n\n- Lock the front doors at 18:00 and check that no customers are inside.\n- Count the till back to $150 and put the rest in the safe.\n- Turn off the paint mixer and the key cutter at the wall.\n- Lock the back door, then set the alarm at the panel.\n- Write your name and the time in the closing log.",
+     "location": {
+      "label": "Closing the shop",
+      "section": "Closing the shop"
+     }
+    },
+    {
+     "id": "d2-4",
+     "text": "Enter your code to silence it. If you did not cause it, leave the building and call the shop manager from outside. Do not go back in to look around.",
+     "location": {
+      "label": "If the alarm goes off",
+      "section": "If the alarm goes off"
+     }
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Purchasing and travel guide",
+   "original": "/sample/purchasing-guide.md",
+   "passages": [
+    {
+     "id": "d3-1",
+     "text": "A fictional document for the Jasmine sample. Tallow & Reed is not a real shop.",
+     "location": null
+    },
+    {
+     "id": "d3-2",
+     "text": "Use the shop card for anything the shop needs. Ask the shop manager before you spend more than $200 on one purchase.",
+     "location": {
+      "label": "Buying supplies for the shop",
+      "section": "Buying supplies for the shop"
+     }
+    },
+    {
+     "id": "d3-3",
+     "text": "If you paid with your own money, submit your expense claim within 14 days of the purchase. Claims go to the shop manager with a photo of the receipt.",
+     "location": {
+      "label": "Claiming money back",
+      "section": "Claiming money back"
+     }
+    },
+    {
+     "id": "d3-4",
+     "text": "Mileage between shops is paid at the rate posted in the staff room. Travel from home to your usual shop is not covered.",
+     "location": {
+      "label": "Travel between shops",
+      "section": "Travel between shops"
+     }
+    }
+   ]
+  }
+ ],
+ "answers": [
+  {
+   "question": "I’m sick and I’m on shift tomorrow morning. What do I do?",
+   "outcome": "answered",
+   "reason": "supported",
+   "answer": "Call your shift lead at least two hours before your shift starts. Do not send text or email; call the shop manager if they don't answer. You need a doctor's note if you'll be away for more than three days in a row, and bring it on the day you return.",
+   "wording": "model",
+   "rejectedQuotes": 1,
+   "citations": [
+    {
+     "passageId": "d1-4",
+     "documentId": "d1",
+     "title": "Employee handbook",
+     "location": {
+      "label": "Page 2",
+      "page": 2,
+      "unit": "page"
+     },
+     "quote": "If you are sick, call your shift lead at least two hours before your shift starts. Do not send a text message or an email. If your shift lead does not answer, call the shop manager. You need a doctor’s note if you are away for more than three days in a row. Bring it on the day you come back.",
+     "start": 10,
+     "end": 302
+    }
+   ],
+   "closest": [],
+   "considered": [
+    "d1-1",
+    "d1-2",
+    "d1-3",
+    "d1-4",
+    "d1-5",
+    "d1-6",
+    "d1-7",
+    "d1-8",
+    "d1-9",
+    "d1-10",
+    "d1-11",
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4",
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "seconds": 15.973
+  },
+  {
+   "question": "How long do I have to submit an expense claim?",
+   "outcome": "conflict",
+   "reason": "different_figures",
+   "answer": "",
+   "wording": null,
+   "rejectedQuotes": 0,
+   "citations": [
+    {
+     "passageId": "d1-7",
+     "documentId": "d1",
+     "title": "Employee handbook",
+     "location": {
+      "label": "Page 3",
+      "page": 3,
+      "unit": "page"
+     },
+     "quote": "If you buy something for the shop with your own money, submit your expense claim within 30 days of the purchase. Attach the receipt. Claims without a receipt are not paid.",
+     "start": 9,
+     "end": 180
+    },
+    {
+     "passageId": "d3-3",
+     "documentId": "d3",
+     "title": "Purchasing and travel guide",
+     "location": {
+      "label": "Claiming money back",
+      "section": "Claiming money back"
+     },
+     "quote": "If you paid with your own money, submit your expense claim within 14 days of the purchase. Claims go to the shop manager with a photo of the receipt.",
+     "start": 0,
+     "end": 149
+    }
+   ],
+   "closest": [],
+   "considered": [
+    "d1-1",
+    "d1-2",
+    "d1-3",
+    "d1-4",
+    "d1-5",
+    "d1-6",
+    "d1-7",
+    "d1-8",
+    "d1-9",
+    "d1-10",
+    "d1-11",
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4",
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "seconds": 10.931
+  },
+  {
+   "question": "How much parental leave do I get?",
+   "outcome": "not_found",
+   "reason": "not_in_documents",
+   "answer": "",
+   "wording": null,
+   "rejectedQuotes": 0,
+   "citations": [],
+   "closest": [
+    "d1-5"
+   ],
+   "considered": [
+    "d1-1",
+    "d1-2",
+    "d1-3",
+    "d1-4",
+    "d1-5",
+    "d1-6",
+    "d1-7",
+    "d1-8",
+    "d1-9",
+    "d1-10",
+    "d1-11",
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4",
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "seconds": 7.085
+  },
+  {
+   "question": "What do I do when I close the shop?",
+   "outcome": "answered",
+   "reason": "supported",
+   "answer": "The closing lead is the last person out. Do these in order.\n\n- Lock the front doors at 18:00 and check that no customers are inside.\n- Count the till back to $150 and put the rest in the safe.\n- Turn off the paint mixer and the key cutter at the wall.\n- Lock the back door, then set the alarm at the panel.\n- Write your name and the time in the closing log.",
+   "wording": "source",
+   "rejectedQuotes": 0,
+   "citations": [
+    {
+     "passageId": "d2-3",
+     "documentId": "d2",
+     "title": "Opening and closing checklist",
+     "location": {
+      "label": "Closing the shop",
+      "section": "Closing the shop"
+     },
+     "quote": "The closing lead is the last person out. Do these in order.\n\n- Lock the front doors at 18:00 and check that no customers are inside.\n- Count the till back to $150 and put the rest in the safe.\n- Turn off the paint mixer and the key cutter at the wall.\n- Lock the back door, then set the alarm at the panel.\n- Write your name and the time in the closing log.",
+     "start": 0,
+     "end": 357
+    }
+   ],
+   "closest": [],
+   "considered": [
+    "d1-1",
+    "d1-2",
+    "d1-3",
+    "d1-4",
+    "d1-5",
+    "d1-6",
+    "d1-7",
+    "d1-8",
+    "d1-9",
+    "d1-10",
+    "d1-11",
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4",
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "seconds": 17.253
+  },
+  {
+   "question": "I cut my hand at work. What do I do?",
+   "outcome": "answered",
+   "reason": "supported",
+   "answer": "If someone is badly hurt, call emergency services first. Then tell the shift lead. Report every injury to your shift lead before the end of your shift, even if it seems small. The shift lead fills in the incident form with you.",
+   "wording": "source",
+   "rejectedQuotes": 1,
+   "citations": [
+    {
+     "passageId": "d1-9",
+     "documentId": "d1",
+     "title": "Employee handbook",
+     "location": {
+      "label": "Page 4",
+      "page": 4,
+      "unit": "page"
+     },
+     "quote": "If someone is badly hurt, call emergency services first. Then tell the shift lead. Report every injury to your shift lead before the end of your shift, even if it seems small. The shift lead fills in the incident form with you.",
+     "start": 23,
+     "end": 250
+    }
+   ],
+   "closest": [],
+   "considered": [
+    "d1-1",
+    "d1-2",
+    "d1-3",
+    "d1-4",
+    "d1-5",
+    "d1-6",
+    "d1-7",
+    "d1-8",
+    "d1-9",
+    "d1-10",
+    "d1-11",
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4",
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "seconds": 11.085
+  },
+  {
+   "question": "Can I use my phone on the shop floor?",
+   "outcome": "answered",
+   "reason": "supported",
+   "answer": "Keep your phone in your locker while you are on the shop floor. You can use it on breaks and in the staff room.",
+   "wording": "source",
+   "rejectedQuotes": 0,
+   "citations": [
+    {
+     "passageId": "d1-10",
+     "documentId": "d1",
+     "title": "Employee handbook",
+     "location": {
+      "label": "Page 4",
+      "page": 4,
+      "unit": "page"
+     },
+     "quote": "Keep your phone in your locker while you are on the shop floor. You can use it on breaks and in the staff room.",
+     "start": 7,
+     "end": 118
+    }
+   ],
+   "closest": [],
+   "considered": [
+    "d1-1",
+    "d1-2",
+    "d1-3",
+    "d1-4",
+    "d1-5",
+    "d1-6",
+    "d1-7",
+    "d1-8",
+    "d1-9",
+    "d1-10",
+    "d1-11",
+    "d2-1",
+    "d2-2",
+    "d2-3",
+    "d2-4",
+    "d3-1",
+    "d3-2",
+    "d3-3",
+    "d3-4"
+   ],
+   "seconds": 9.271
+  }
+ ]
+}
