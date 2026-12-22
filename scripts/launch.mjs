@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 
-export const MODEL = 'lfm3:1.7b';
+export const MODEL = 'granite4:3b';
 /** Finds passages by meaning, so “throwing up” reaches the rule about vomiting. */
 export const SEARCH_MODEL = 'nomic-embed-text';
 const EMBEDS = /embed|minilm|bge|rerank/i;
@@ -91,8 +91,7 @@ async function prepareModel(base, ask, open) {
   if (!missing.length) return undefined;
   const question = models.write.length
     ? 'Download a small free model that helps Jasmine find the right page? It is about 0.3 GB. [Y/n] '
-    : 'Download the free models Jasmine uses? They are about 1.4 GB and are kept by Ollama. [Y/n] ';
-  if (!models.write.length) say(`${MODEL} is made by Liquid AI. Its licence is free for businesses with less than $10 million in yearly revenue.`);
+    : 'Download the free models Jasmine uses? They are about 2.4 GB and are kept by Ollama. [Y/n] ';
   if (!(await ask(question))) return say(models.write.length ? 'Skipped. Jasmine will match words instead.' : 'Skipped. You can connect a model later, on the page that opens.');
   for (const model of missing) {
     let shown = -1;

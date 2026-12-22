@@ -22,7 +22,7 @@ const PROVIDERS = [
 ];
 
 const HELP = {
-  ollama: ['Install Ollama from ollama.com and open it (or run “ollama serve”).', 'Pull a chat model: ollama pull lfm3:1.7b', 'Optional, for document search: ollama pull nomic-embed-text'],
+  ollama: ['Install Ollama from ollama.com and open it (or run “ollama serve”).', 'Pull a chat model: ollama pull granite4:3b', 'Optional, for document search: ollama pull nomic-embed-text'],
   lmstudio: ['Open LM Studio and download a model from the Discover tab.', 'In the Developer tab, load the model and press Start Server.', 'Keep the server running while you use Jasmine.'],
   openai: ['Use the API base address, including /v1.', 'Paste an API key only if your provider requires one. It is encrypted on the runtime.'],
 };

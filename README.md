@@ -24,7 +24,7 @@ When two documents disagree, Jasmine shows both and doesn’t choose. When none 
 2. Double-click **Start Jasmine.command** on a Mac, or **Start Jasmine.bat** on Windows.
 3. Drop in a handbook and ask.
 
-The first start takes a few minutes. It fetches what Jasmine needs into that folder, helps you get [Ollama](https://ollama.com/) and two free models (1.4 GB), and opens the page. Jasmine isn’t signed with Apple or Microsoft yet, so [your computer will ask you to confirm the first time](docs/ANSWER_DESK.md#set-it-up).
+The first start takes a few minutes. It fetches what Jasmine needs into that folder, helps you get [Ollama](https://ollama.com/) and two free models (2.4 GB), and opens the page. Jasmine isn’t signed with Apple or Microsoft yet, so [your computer will ask you to confirm the first time](docs/ANSWER_DESK.md#set-it-up).
 
 <details><summary>Start from a terminal, or use another model</summary>
 
@@ -34,7 +34,7 @@ With [Node.js 24](https://nodejs.org/) and Ollama:
 git clone https://github.com/topherchris420/Jasmine.git
 cd Jasmine
 npm ci
-ollama pull lfm3:1.7b
+ollama pull granite4:3b
 ollama pull nomic-embed-text
 npm start
 ```
