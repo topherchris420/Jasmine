@@ -18,6 +18,7 @@ async function start() {
   const readDocument = (document) => api.post('/api/desk/team/document', { code, document });
   const idle = h('div', { class: 'docs' }, h('h2', {}, 'What you can ask about'), h('ul', { class: 'docs-list' }, info.documents.map((d) => h('li', {}, h('div', { class: 'grow' }, h('button', { type: 'button', onClick: () => void openReader(readDocument, d.id, { title: d.title }) }, d.title))))));
   const desk = createDesk({
+    mark: (body) => api.post('/api/desk/team/mark', { code, ...body }),
     readDocument, idle, placeholder: 'What do you need to know?',
     ask: (question, opts) => askOver('/api/desk/team/ask', { code, question }, { ...opts, stream: api.stream }),
     modelNote: (r) => (r.model ? `Answered by ${info.model.model ?? 'the model'}${info.model.location === 'internet' ? ` ${whereText(info.model)}` : ', which runs for your team'}${r.seconds ? ` in ${Math.max(1, Math.round(r.seconds))} seconds` : ''}.` : null),
@@ -26,7 +27,7 @@ async function start() {
     !info.approved ? 'The model behind this page has changed. The person who shared it needs to share it again before it can answer.' : null,
     info.approved && info.model.state === 'offline' ? 'The model isn’t running right now. You can still read the documents, and asking will find passages that share your words.' : null,
   ].filter(Boolean);
-  desk.setHint(`${info.hosts.length ? `Questions and passages are sent to ${info.hosts.join(' and ')}. ` : ''}Questions are saved so whoever runs this can see what the documents don’t cover.`);
+  desk.setHint(`${info.hosts.length ? `Questions and passages are sent to ${info.hosts.join(' and ')}. ` : ''}Questions are saved without your name, so whoever runs this can see what the documents don’t cover and which answers helped.`);
   document.title = `Ask the handbook · ${info.name}`;
   fill(main, h('header', { class: 'desk-head' }, h('div', {}, h('h1', {}, 'Ask the handbook'), h('p', {}, 'Ask in plain English. You get a short answer and the passage it came from.'))),
     notes.map((n) => h('div', { class: 'desk-note' }, h('p', {}, n))), desk.el);

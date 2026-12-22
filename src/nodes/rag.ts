@@ -2,7 +2,7 @@ import { EngineError } from '../errors.ts';
 import type { Diagnostic, FlowNode } from '../flow/schema.ts';
 import { resolveValue } from '../flow/template.ts';
 import { chunkText } from '../vector/chunking.ts';
-import { extractDocument } from '../vector/extract.ts';
+import { readDocument } from '../vector/extract.ts';
 import { primaryKeyId, type RecordInput } from '../vector/store.ts';
 import { generate, extractJson, parseFilterValue, thinkingField } from './ai.ts';
 import { bool, f, jsonField, jsonish, loadFile, num, opts, required, str, val } from './common.ts';
@@ -385,7 +385,7 @@ const extractHandler: NodeHandler = {
       const file = await loadFile(url, ctx);
       let doc;
       try {
-        doc = extractDocument(file.bytes, {
+        doc = await readDocument(file.bytes, {
           filename: file.name, mime: file.mime, format: str(ctx.values['format']) || 'auto',
           csv: {
             ...(str(ctx.values['delimiter']) ? { delimiter: str(ctx.values['delimiter']) } : {}),

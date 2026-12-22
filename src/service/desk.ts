@@ -52,12 +52,26 @@ export interface DeskDocument {
 export interface DeskPassage { id: string; text: string; location: Location | null }
 
 export interface DeskGap {
-  outcome: 'conflict' | 'not_found';
+  /** `missed` is an answer someone said did not answer their question. */
+  outcome: 'conflict' | 'not_found' | 'missed';
   question: string;
   asked: number;
   last: string;
   runId: string;
   places: { passageId: string; documentId: string | null; title: string; location: Location | null; quote: string }[];
+}
+
+export interface DeskWeek {
+  from: string;
+  questions: number;
+  answered: number;
+  conflict: number;
+  notFound: number;
+  failed: number;
+  /** Answers whose source someone opened in the document. */
+  opened: number;
+  helped: number;
+  missed: number;
 }
 
 interface Share { code: string; hosts: string[]; since: string }
@@ -68,6 +82,8 @@ interface Share { code: string; hosts: string[]; since: string }
  */
 export class AnswerDesk {
   private readonly app: Jasmine;
+  /** Opens the team page to the local network. Absent when Jasmine itself is already reachable, or cannot be. */
+  door: { open(): Promise<void>; close(): void; address(): string | null } | undefined;
   constructor(app: Jasmine) {
     this.app = app;
   }
@@ -104,7 +120,9 @@ export class AnswerDesk {
       hosts: this.hosts(),
       search: collection && embedding && embedding.kind !== 'builtin' ? { by: 'meaning' as const, name: embedding.name } : { by: 'words' as const, name: null },
       workflow: this.app.workspace.get(DESK) ? DESK : null,
-      team: this.share() ? { since: this.share()!.since, code: this.share()!.code, live: !!this.app.deployments.getActive(DESK) } : null,
+      team: this.share() ? { since: this.share()!.since, code: this.share()!.code, live: !!this.app.deployments.getActive(DESK), address: this.door?.address() ?? null } : null,
+      /** Whether sharing works without restarting Jasmine with a key. */
+      canShare: this.app.apiKeys.adminEnabled || !!this.door,
       accessKey: this.app.apiKeys.adminEnabled,
     };
   }
@@ -203,26 +221,78 @@ export class AnswerDesk {
   }
 
   /**
-   * What to fix in the documents: questions they did not answer and passages that disagree, from the runs Jasmine keeps
-   * anyway. A gap closes when the same question is answered; a conflict closes when either passage is gone.
+   * What to fix in the documents: questions they did not answer, passages that disagree and answers that missed, from the
+   * runs Jasmine keeps anyway. A gap closes when the same question is answered; a conflict closes when either passage is gone.
    */
   gaps(limit = 20): DeskGap[] {
-    const rows = this.app.db.all<{ id: string; output: string; started_at: string }>(
-      "SELECT id, output, started_at FROM runs WHERE flow_id = ? AND status = 'success' AND output IS NOT NULL AND started_at >= ? ORDER BY started_at DESC LIMIT 300", DESK, this.app.settings.get<string>('desk.since', ''));
+    return this.review().open.slice(0, limit);
+  }
+
+  private review(): { open: DeskGap[]; cleared: number } {
+    const rows = this.app.db.all<{ id: string; output: string; started_at: string; helped: number | null }>(
+      `SELECT r.id, r.output, r.started_at, m.helped FROM runs r LEFT JOIN desk_marks m ON m.run_id = r.id
+       WHERE r.flow_id = ? AND r.status = 'success' AND r.output IS NOT NULL AND r.started_at >= ? ORDER BY r.started_at DESC LIMIT 1000`, DESK, this.app.settings.get<string>('desk.since', ''));
     const present = this.app.vectors.getCollection(DESK) ? new Set(this.app.vectors.list(DESK, { limit: 1000 }).records.map((r) => r.id)) : new Set<string>();
     const latest = new Map<string, DeskGap | null>();
+    const cleared = new Set<string>();
     for (const row of rows) {
-      const answer = (parseJson(row.output, null) as { answer?: Partial<GroundedAnswer> & { question?: string } } | null)?.answer;
+      const answer = answerOf(row.output);
       if (!answer?.outcome || typeof answer.question !== 'string') continue;
       const places = (answer.citations ?? []).map(({ passageId, documentId, title, location, quote }) => ({ passageId, documentId, title, location, quote }));
       const same = answer.outcome === 'conflict' ? places.map((p) => p.passageId).sort().join() : answer.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const outcome = answer.outcome === 'answered' ? (row.helped === 0 ? 'missed' : null) : answer.outcome;
+      const open = !!outcome && (outcome !== 'conflict' || places.every((p) => present.has(p.passageId)));
       const seen = latest.get(same);
       if (seen) seen.asked++;
-      if (seen !== undefined) continue;
-      const open = answer.outcome === 'not_found' || (answer.outcome === 'conflict' && places.every((p) => present.has(p.passageId)));
-      latest.set(same, open ? { outcome: answer.outcome as DeskGap['outcome'], question: answer.question, asked: 1, last: row.started_at, runId: row.id, places } : null);
+      if (outcome && (seen === null || !open)) cleared.add(same);
+      if (seen === undefined) latest.set(same, open ? { outcome, question: answer.question, asked: 1, last: row.started_at, runId: row.id, places } : null);
     }
-    return [...latest.values()].filter((g): g is DeskGap => !!g).slice(0, limit);
+    return { open: [...latest.values()].filter((g): g is DeskGap => !!g), cleared: cleared.size };
+  }
+
+  /* ---------------- how a pilot is going ---------------- */
+
+  /** Records that someone opened a source, or whether an answer helped. It holds no name, address or device. */
+  mark(token: unknown, input: { opened?: unknown; helped?: unknown }, team = false): void {
+    let run: string | undefined;
+    try { run = this.app.box.openJson<{ run?: string }>(String(token)).run; } catch { /* not a token this workspace made */ }
+    const row = run ? this.app.db.get<{ source: string }>('SELECT source FROM runs WHERE id = ? AND flow_id = ?', run, DESK) : undefined;
+    if (!row || (team && row.source !== 'ask')) throw new EngineError('NOT_FOUND', 'That answer is no longer here');
+    const helped = typeof input.helped === 'boolean' ? Number(input.helped) : null;
+    this.app.db.run('DELETE FROM desk_marks WHERE run_id NOT IN (SELECT id FROM runs)');
+    this.app.db.run(
+      `INSERT INTO desk_marks (run_id, opened, helped) VALUES (?, ?, ?)
+       ON CONFLICT (run_id) DO UPDATE SET opened = max(opened, excluded.opened), helped = coalesce(excluded.helped, helped)`, run!, input.opened === true ? 1 : 0, helped);
+  }
+
+  /** Lets a page say something about one answer without learning its run id. */
+  markToken(runId: string): string {
+    return this.app.box.sealJson({ run: runId });
+  }
+
+  /** The team's questions by week, counted from the first one still kept. The owner's own tests are left out. */
+  pilot(): { weeks: DeskWeek[]; open: number; cleared: number } {
+    const rows = this.app.db.all<{ status: string; output: string | null; started_at: string; opened: number | null; helped: number | null }>(
+      `SELECT r.status, r.output, r.started_at, m.opened, m.helped FROM runs r LEFT JOIN desk_marks m ON m.run_id = r.id
+       WHERE r.flow_id = ? AND r.source = 'ask' AND r.status IN ('success', 'failed', 'error') ORDER BY r.started_at`, DESK);
+    const { open, cleared } = this.review();
+    const weeks: DeskWeek[] = [];
+    if (rows.length) {
+      const WEEK = 7 * 86_400_000;
+      const first = Date.parse(rows[0]!.started_at);
+      for (const row of rows) {
+        const n = Math.floor((Date.parse(row.started_at) - first) / WEEK);
+        while (weeks.length <= n) weeks.push({ from: new Date(first + weeks.length * WEEK).toISOString(), questions: 0, answered: 0, conflict: 0, notFound: 0, failed: 0, opened: 0, helped: 0, missed: 0 });
+        const week = weeks[n]!;
+        const outcome = row.status === 'success' ? answerOf(row.output)?.outcome : undefined;
+        week.questions++;
+        week[outcome === 'answered' ? 'answered' : outcome === 'conflict' ? 'conflict' : outcome === 'not_found' ? 'notFound' : 'failed']++;
+        if (row.opened) week.opened++;
+        if (row.helped === 1) week.helped++;
+        if (row.helped === 0) week.missed++;
+      }
+    }
+    return { weeks, open: open.length, cleared };
   }
 
   /* ---------------- questions ---------------- */
@@ -266,6 +336,7 @@ export class AnswerDesk {
     await this.prepare();
     this.requireConsent(this.hosts(), allowed);
     await this.app.deployFlow(DESK);
+    await this.door?.open();
     const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
     const code = Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join('')).join('-');
     this.app.settings.set('desk.team', this.app.box.sealJson({ code, hosts: this.hosts(), since: new Date().toISOString() } satisfies Share));
@@ -275,6 +346,11 @@ export class AnswerDesk {
   stopTeam(): void {
     this.app.settings.set('desk.team', null);
     this.app.deployments.undeploy(DESK);
+    this.door?.close();
+  }
+
+  get shared(): boolean {
+    return !!this.share();
   }
 
   /** The share behind a code, or an error that does not say whether anything is shared at all. */
@@ -329,6 +405,8 @@ export class AnswerDesk {
 }
 
 const evidenceStep = (definition: unknown) => (definition === undefined ? { values: {} as Record<string, unknown> } : nodesOf(definition).find((n) => n.type === 'evidenceAnswerNode'));
+
+const answerOf = (output: string | null) => (parseJson(output, null) as { answer?: Partial<GroundedAnswer> & { question?: string } } | null)?.answer;
 
 /** “2024_Employee-Handbook.pdf” reads better in a citation as “2024 Employee Handbook”. */
 function readableTitle(filename: string | undefined): string | undefined {

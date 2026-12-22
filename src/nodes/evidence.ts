@@ -28,6 +28,14 @@ const READ_TASK = `Answer the question below from the passages above, in this or
 2. outcome: "answered" if the quotes answer the question, "conflict" if two quotes contradict each other, "not_found" if there are no quotes. A passage on a nearby subject is not an answer.
 3. answer: one or two short, plain sentences that state what the quotes say, nothing more. State the rule instead of starting with yes or no. Leave it empty for "conflict" and "not_found".`;
 
+const WORDS_SCHEMA = { type: 'object', properties: { words: { type: 'array', maxItems: 8, items: { type: 'string' } } }, required: ['words'], additionalProperties: false };
+
+/** People ask about “throwing up”; handbooks say “vomiting”. The words only widen the search and are never evidence. */
+const wordsMessages = (question: string): LLMMessage[] => [
+  { role: 'system', content: 'You help search a workplace handbook. Handbooks use formal words where people speak casually: "throwing up" is "vomiting", "boss" is "manager" or "supervisor", "fired" is "termination". Reply with JSON.' },
+  { role: 'user', content: `List 4 to 8 words or short phrases a handbook would use in the section that answers this question. Include formal synonyms of the main words.\n\nQuestion: ${question}` },
+];
+
 const CLOSEST_TASK = 'Which passages above would you show an employee who asks the question below? Pick a passage when it has a rule or steps near their situation, even if it uses other words. passages: the numbers of at most 2 passages, best first.';
 
 const CONTRADICTION_SCHEMA = {
@@ -129,14 +137,8 @@ export const evidenceHandler: NodeHandler = {
     const collection = str(resolveValue(Array.isArray(raw) ? raw[0] : raw, ctx.scope, opts(ctx)));
     const limit = Math.min(Math.max(Math.trunc(num(val(ctx, 'limit'), 8)), 1), 12);
     ctx.emit({ type: 'node.progress', data: { stage: 'searching' } });
-    const whole = wholeCollection(ctx.services.vectors, collection);
-    const found: Pick<Awaited<ReturnType<typeof retrieve>>, 'usage' | 'models'> & { hits: (SearchHit | StoredRecord)[] } = whole ? { hits: whole, usage: {}, models: [] } : await retrieve(ctx, { collection, query: question, mode: 'hybrid', limit });
-    const passages = found.hits.map(passageOf);
-    if (!passages.length) return { output: { question, ...judge({}, []), closest: [], considered: [] }, usage: found.usage, models: found.models };
-
-    ctx.emit({ type: 'node.progress', data: { stage: 'reading', passages: passages.length, documents: new Set(passages.map((p) => p.documentId ?? p.title)).size } });
-    const usage = { llmCalls: found.usage.llmCalls ?? 0, inputTokens: found.usage.inputTokens ?? 0, outputTokens: found.usage.outputTokens ?? 0 };
-    const models = new Set(found.models);
+    const usage = { llmCalls: 0, inputTokens: 0, outputTokens: 0 };
+    const models = new Set<string>();
     /** One question to the model: text in, JSON out, no tools. `{}` when the reply is not JSON; a failing model fails the step. */
     const ask = async (messages: LLMMessage[], jsonSchema: Record<string, unknown>, maxTokens?: number): Promise<Record<string, unknown>> => {
       const values = { temperature: 0.1, max_tokens: 900, ...ctx.values, ...(maxTokens ? { max_tokens: maxTokens } : {}) };
@@ -153,6 +155,25 @@ export const evidenceHandler: NodeHandler = {
         throw toEngineError(error);
       }
     };
+
+    let hits: (SearchHit | StoredRecord)[] | undefined = wholeCollection(ctx.services.vectors, collection);
+    const whole = !!hits;
+    if (!hits) {
+      const words = (await ask(wordsMessages(question), WORDS_SCHEMA, 120))['words'];
+      const query = [question, ...(Array.isArray(words) ? words.filter((w): w is string => typeof w === 'string').slice(0, 8).map((w) => w.slice(0, 80)) : [])].join(' ');
+      // The built-in embedding compares spelling, not meaning, and only dilutes a word search. A learned one adds to it.
+      const connection = ctx.services.vectors?.getCollection(collection)?.embeddingConnection;
+      const found = await retrieve(ctx, { collection, query, mode: connection && connection !== 'builtin' ? 'hybrid' : 'keyword', limit: Math.min(limit + 4, 12) });
+      hits = found.hits;
+      usage.llmCalls += found.usage.llmCalls ?? 0;
+      usage.inputTokens += found.usage.inputTokens ?? 0;
+      usage.outputTokens += found.usage.outputTokens ?? 0;
+      for (const m of found.models ?? []) models.add(m);
+    }
+    const passages = hits.map(passageOf);
+    if (!passages.length) return { output: { question, ...judge({}, []), closest: [], considered: [] }, usage, models: [...models] };
+
+    ctx.emit({ type: 'node.progress', data: { stage: 'reading', passages: passages.length, documents: new Set(passages.map((p) => p.documentId ?? p.title)).size } });
     const read = async (shown: Passage[]): Promise<GroundedAnswer> => {
       const claim: ModelClaim = await ask(evidenceMessages(question, shown), CLAIM_SCHEMA);
       ctx.emit({ type: 'node.progress', data: { stage: 'checking' } });
@@ -162,29 +183,33 @@ export const evidenceHandler: NodeHandler = {
       return judge(claim, shown, question, !!pair && reply['same_situation'] !== false && reply['can_follow_both'] !== true);
     };
 
-    let result = await read(passages);
+    const covers = async (passage: Passage) => (await ask(coversMessages(question, passage), COVERS_SCHEMA, 40))['answers'] === true;
+    // Search brings back near misses. Asked about one passage at a time, a small model tells them apart far better than
+    // when it reads them all at once, so only the passages that answer the question go on to be read together.
+    const shown: Passage[] = [];
+    if (!whole) for (const passage of passages) if (shown.length < 4 && await covers(passage)) shown.push(passage);
+    let result = whole || shown.length ? await read(whole ? passages : shown) : judge({ outcome: 'not_found' }, passages);
     let closest: Passage[] = [];
     if (result.outcome === 'not_found') {
       // A small model reading many passages at once misses some answers it recognises one passage at a time.
-      const picks = (await ask(evidenceMessages(question, passages, CLOSEST_TASK), CLOSEST_SCHEMA, 60))['passages'];
+      const picks = whole ? (await ask(evidenceMessages(question, passages, CLOSEST_TASK), CLOSEST_SCHEMA, 60))['passages'] : (shown.length ? shown : passages).slice(0, 2).map((p) => passages.indexOf(p) + 1);
       closest = [...new Set(Array.isArray(picks) ? picks.map(Number) : [])].flatMap((n) => passages[n - 1] ?? []).slice(0, 2);
-      if (!closest.length) closest = passages.slice(0, whole ? 0 : 2);
       for (const passage of closest) {
-        if ((await ask(coversMessages(question, passage), COVERS_SCHEMA, 40))['answers'] !== true) continue;
+        if (whole ? !(await covers(passage)) : !shown.includes(passage)) continue;
         const second = await read([passage]);
         if (second.outcome === 'answered') {
           // The other passages still count: one of them may give a different figure.
-          result = judge({ outcome: 'answered', answer: second.wording === 'model' ? second.answer : '', quotes: second.citations.map((c) => ({ passage: passages.indexOf(passage) + 1, quote: c.quote })) }, passages, question);
+          result = judge({ outcome: 'answered', answer: second.wording === 'model' ? second.answer : '', quotes: second.citations.map((c) => ({ passage: (whole ? passages : shown).indexOf(passage) + 1, quote: c.quote })) }, whole ? passages : shown, question);
           closest = [];
           break;
         }
       }
     }
     const cited = [...new Set(result.citations.map((c) => c.passageId))];
-    if (result.outcome === 'answered' && cited.length > 1) {
+    if (whole && result.outcome === 'answered' && cited.length > 1) {
       // Small models pad an answer with rules nobody asked about. A passage stays only if it answers the question by itself.
       const needed: Passage[] = [];
-      for (const passage of passages.filter((p) => cited.includes(p.id))) if ((await ask(coversMessages(question, passage), COVERS_SCHEMA, 40))['answers'] === true) needed.push(passage);
+      for (const passage of passages.filter((p) => cited.includes(p.id))) if (await covers(passage)) needed.push(passage);
       if (needed.length && needed.length < cited.length) {
         const focused = await read(needed);
         result = focused.outcome === 'not_found'

@@ -59,12 +59,13 @@ export function byPassage(citations) {
 }
 
 /** Opens the whole document with one passage in view, so a quote can be read in its surroundings. */
-export async function openReader(readDocument, documentId, cited) {
+export async function openReader(readDocument, documentId, cited, onOpen) {
   const body = h('div', { class: 'reader', tabindex: '0', 'aria-label': 'Document text' }, h('p', { class: 'muted' }, 'Opening the document…'));
   const dialog = modal({ title: cited?.title ?? 'Document', body, wide: true });
   dialog.el.classList.add('reader-dialog');
   try {
     const doc = await readDocument(documentId);
+    onOpen?.();
     dialog.el.querySelector('h2').textContent = doc.title;
     let place = null;
     const page = cited?.location?.page;
@@ -85,11 +86,11 @@ export async function openReader(readDocument, documentId, cited) {
 }
 
 /** One source, drawn as the page it came from. */
-function sheet(c, readDocument) {
+function sheet(c, readDocument, onOpen) {
   return h('article', { class: ['sheet', c.ranges ? '' : 'sheet-plain'] },
     h('header', {}, h('h3', {}, c.title), c.location ? h('span', { class: 'sheet-place' }, c.location.label) : null),
     renderPassage(c.passage ?? c.text, c.ranges ?? []),
-    h('footer', {}, button('Read it in the document', { kind: 'ghost', size: 'sm', icon: 'file', onClick: () => void openReader(readDocument, c.documentId, c) })));
+    h('footer', {}, button('Read it in the document', { kind: 'ghost', size: 'sm', icon: 'file', onClick: () => void openReader(readDocument, c.documentId, c, onOpen) })));
 }
 
 const STAGES = {
@@ -99,7 +100,7 @@ const STAGES = {
   checking: () => 'Checking the quotes against the documents',
 };
 
-export function createDesk({ ask, readDocument, suggestions = [], idle = null, runHref, modelNote, placeholder = 'Ask how something is done', emptyHint = '', before = null }) {
+export function createDesk({ ask, readDocument, mark = null, suggestions = [], idle = null, runHref, modelNote, placeholder = 'Ask how something is done', emptyHint = '', before = null }) {
   const field = h('textarea', { id: 'desk-question', class: 'desk-input', rows: 1, maxlength: 500, placeholder, enterkeyhint: 'send', autocomplete: 'off' });
   const send = button('Ask', { kind: 'primary', type: 'submit', class: 'desk-send' });
   const hint = h('p', { class: 'desk-hint' }, emptyHint);
@@ -192,8 +193,22 @@ export function createDesk({ ask, readDocument, suggestions = [], idle = null, r
     }
   }
 
+  // Counting what helped must never get in the way of reading an answer.
+  const note = (r, what) => (mark && r.mark ? mark({ mark: r.mark, ...what }) : Promise.resolve()).catch(() => {});
+
+  function verdict(r) {
+    if (!mark || !r.mark || r.outcome !== 'answered') return null;
+    const box = h('div', { class: 'answer-verdict', role: 'group', 'aria-label': 'Did this answer your question?' });
+    const say = (helped) => { r.helped = helped; void note(r, { helped }); draw(); box.querySelector('p').focus(); };
+    const draw = () => fill(box, r.helped === undefined
+      ? [h('span', {}, 'Did this answer your question?'), button('Yes', { size: 'sm', onClick: () => say(true) }), button('No', { size: 'sm', onClick: () => say(false) })]
+      : h('p', { tabindex: '-1' }, r.helped ? 'Thanks. Noted.' : 'Thanks. It’s on the list of things to fix. Check with a person before you act on this one.'));
+    draw();
+    return box;
+  }
+
   const sheets = (r) => (r.outcome === 'answered' || r.outcome === 'conflict'
-    ? byPassage(r.citations).map((c) => sheet(c, readDocument))
+    ? byPassage(r.citations).map((c) => sheet(c, readDocument, () => note(r, { opened: true })))
     : (r.closest ?? r.passages ?? []).length
       ? [h('p', { class: 'source-note' }, r.outcome === 'failed' || r.outcome === 'unrecorded' ? 'These passages share words with your question. No AI chose them.' : 'The nearest reading Jasmine found. It may not answer your question.'),
         ...(r.outcome === 'not_found' ? r.closest.slice(0, 1) : r.closest ?? r.passages).map((p) => sheet({ ...p, passageId: p.id }, readDocument))]
@@ -247,6 +262,7 @@ export function createDesk({ ask, readDocument, suggestions = [], idle = null, r
     const href = runHref?.(r);
     return [
       h('div', { class: 'answer-tools' }, quoted ? button('Copy with source', { icon: 'copy', onClick: () => void copy(r) }) : null),
+      verdict(r),
       h('details', { class: 'answer-check' }, h('summary', {}, 'How this was checked'), h('ul', {}, checks.map((c) => h('li', {}, c))), href ? h('p', {}, h('a', { href, 'data-link': '' }, 'See every step of this run')) : null)];
   }
 

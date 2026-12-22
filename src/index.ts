@@ -14,7 +14,7 @@ export { DeploymentRegistry } from './service/deployments.ts';
 export { RunService, type ExecuteResponse } from './service/runs.ts';
 export { VectorStore } from './vector/store.ts';
 export { chunkText } from './vector/chunking.ts';
-export { extractDocument } from './vector/extract.ts';
+export { extractDocument, readDocument } from './vector/extract.ts';
 export { WorkspaceStore, type WorkspaceFlow } from './service/workspace.ts';
 export { createApi } from './api/graphql.ts';
 export { createServer } from './api/server.ts';

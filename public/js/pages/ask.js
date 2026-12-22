@@ -18,10 +18,11 @@ export async function render(container, _params, { query }) {
   const notes = h('div', { class: 'stack-sm' });
   const body = h('div');
   const gaps = h('section', { class: 'gaps hidden', 'aria-labelledby': 'gaps-title' });
+  const use = h('section', { class: 'gaps hidden', 'aria-labelledby': 'use-title' });
   const live = h('div', { class: 'sr-only', role: 'status' });
   const read = (id) => api.get(`/api/desk/documents/${encodeURIComponent(id)}`);
   fill(page, h('header', { class: 'desk-head' },
-    h('div', {}, h('h1', {}, 'Ask your handbook'), h('p', {}, 'Ask in plain English. Jasmine answers from your documents and shows you where it says so.')), chips), notes, body, gaps, live);
+    h('div', {}, h('h1', {}, 'Ask your handbook'), h('p', {}, 'Ask in plain English. Jasmine answers from your documents and shows you where it says so.')), chips), notes, body, gaps, use, live);
   container.append(page);
 
   /* ---------- status ---------- */
@@ -185,7 +186,7 @@ export async function render(container, _params, { query }) {
     const box = h('div', { class: 'stack' });
     const dialog = modal({ title: 'Share with your team', body: box });
     const draw = () => {
-      if (!state.accessKey) {
+      if (!state.canShare) {
         return fill(box, h('p', {}, 'Right now this workspace has no access key, so it answers only on this computer. To let teammates open it, restart Jasmine with a key on an address they can reach:'),
           h('pre', { class: 'mono', style: { overflowX: 'auto' } }, 'JASMINE_API_KEY=choose-a-long-secret HOST=0.0.0.0 npm start'),
           h('p', { class: 'muted' }, 'You sign in with that key. Teammates never need it; they get a separate link that can only ask questions.'),
@@ -194,15 +195,17 @@ export async function render(container, _params, { query }) {
       if (!state.team) {
         const hosts = state.hosts;
         return fill(box, h('p', {}, 'Teammates get a link to a page that can ask questions and read these documents. It can’t open Studio, change documents or run anything else.'),
+          state.accessKey ? null : h('p', {}, 'The page opens to people on the same network as this computer, while Jasmine is running. Studio stays on this computer only.'),
           h('p', {}, 'Anyone with the link can use it. Their questions are kept in Runs, so you can see what your documents don’t cover. The page tells them so.'),
           hosts.length ? h('div', { class: 'callout callout-warning' }, icon('globe'), h('p', {}, `Their questions and passages from these documents will be sent to ${hosts.join(' and ')}.`)) : null,
           h('div', {}, button(hosts.length ? `Share and allow ${hosts.join(' and ')}` : 'Create the link', { kind: 'primary', onClick: (e) => busy(e.currentTarget, async () => { try { await api.post('/api/desk/team', { allow: hosts }); await refresh(); draw(); } catch (error) { toast(error.message, 'error'); } }) })));
       }
-      const link = `${location.origin}/desk.html#${state.team.code}`;
+      const link = `${state.team.address ?? location.origin}/desk.html#${state.team.code}`;
       const box2 = h('input', { class: 'input', readonly: true, value: link, 'aria-label': 'Team link', onFocus: (e) => e.target.select() });
       return fill(box, h('p', {}, 'Send this link to your team. New documents show up for them as soon as they’re ready here.'),
         h('div', { class: 'team-link' }, box2, button('Copy', { kind: 'primary', icon: 'copy', onClick: async () => { try { await navigator.clipboard.writeText(link); toast('Link copied', 'success'); } catch { box2.focus(); toast('Press Ctrl+C or ⌘C to copy', 'info'); } } })),
-        /^(localhost|127\.|\[::1\])/.test(location.hostname) ? h('p', { class: 'muted' }, 'You opened Jasmine on this computer’s own address. Replace that part of the link with an address your team can reach.') : null,
+        state.team.address ? h('p', { class: 'muted' }, 'It works on phones and computers on this network. If your computer asks whether Jasmine (Node.js) may accept connections, allow it. The address can change when this computer joins another network; copy the link again from here.')
+          : /^(localhost|127\.|\[::1\])/.test(location.hostname) ? h('p', { class: 'muted' }, 'You opened Jasmine on this computer’s own address. Replace that part of the link with an address your team can reach.') : null,
         h('div', { class: 'row row-wrap' },
           button('Make a new link', { icon: 'refresh', onClick: async () => { if (await confirmDialog('The current link stops working for everyone who has it.', { title: 'Make a new link?', confirmLabel: 'Make a new link' })) { try { await api.post('/api/desk/team', { allow: state.hosts }); await refresh(); draw(); } catch (error) { toast(error.message, 'error'); } } } }),
           button('Stop sharing', { onClick: async () => { try { await api.del('/api/desk/team'); await refresh(); dialog.close(); toast('The team link no longer works', 'success'); } catch (error) { toast(error.message, 'error'); } } })));
@@ -218,10 +221,33 @@ export async function render(container, _params, { query }) {
     if (disposed) return undefined;
     gaps.classList.toggle('hidden', !list.length);
     return fill(gaps, h('h2', { id: 'gaps-title' }, 'What to fix in your documents'),
-      h('p', {}, 'Questions your documents couldn’t answer, and places where they disagree. Update the document, and the entry goes away once the question is asked again.'),
+      h('p', {}, 'Questions your documents couldn’t answer, places where they disagree, and answers that didn’t help. Update the document, and the entry goes away once the question is asked again.'),
       h('ul', {}, list.map((g) => h('li', {},
-        h('div', {}, h('strong', {}, g.question), h('p', {}, g.outcome === 'conflict' ? `${g.places.map(placeOf).join(' and ')} say different things.` : 'No answer in your documents.', g.asked > 1 ? ` Asked ${g.asked} times.` : '')),
+        h('div', {}, h('strong', {}, g.question), h('p', {}, g.outcome === 'conflict' ? `${g.places.map(placeOf).join(' and ')} say different things.` : g.outcome === 'missed' ? `Someone said the answer from ${g.places.map(placeOf).join(' and ')} didn’t help.` : 'No answer in your documents.', g.asked > 1 ? ` Asked ${g.asked} times.` : '')),
         h('a', { href: `/logs/${encodeURIComponent(g.runId)}`, 'data-link': '' }, timeAgo(g.last))))));
+  }
+
+  /* ---------- how the team uses it ---------- */
+
+  const COLUMNS = [['questions', 'Questions'], ['answered', 'Answered'], ['notFound', 'No answer'], ['conflict', 'Disagreed'], ['failed', 'Failed'], ['opened', 'Source opened'], ['helped', 'Helped'], ['missed', 'Didn’t help']];
+
+  async function drawUse() {
+    const report = own().length ? await api.get('/api/desk/pilot').catch(() => null) : null;
+    if (disposed) return undefined;
+    const weeks = report?.weeks ?? [];
+    use.classList.toggle('hidden', !weeks.length);
+    if (!weeks.length) return undefined;
+    const day = (iso) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    const copy = async () => {
+      const lines = [['Week of', ...COLUMNS.map(([, label]) => label)], ...weeks.map((w) => [day(w.from), ...COLUMNS.map(([key]) => w[key])])].map((row) => row.join('\t'));
+      try { await navigator.clipboard.writeText([...lines, '', `To fix now: ${report.open}`, `Cleared so far: ${report.cleared}`].join('\n')); toast('Copied. It pastes into a spreadsheet.', 'success'); } catch { toast('Your browser blocked copying. Select the table instead.', 'error'); }
+    };
+    return fill(use, h('h2', { id: 'use-title' }, 'How your team uses it'),
+      h('p', {}, `Questions asked from the team link. Yours aren’t counted, and nobody is named. ${plural(report.open, 'thing')} to fix now, ${report.cleared} cleared so far.`),
+      h('div', { class: 'use-table', tabindex: '0', role: 'region', 'aria-labelledby': 'use-title' }, h('table', {},
+        h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Week of'), COLUMNS.map(([, label]) => h('th', { scope: 'col' }, label)))),
+        h('tbody', {}, weeks.map((w) => h('tr', {}, h('th', { scope: 'row' }, day(w.from)), COLUMNS.map(([key]) => h('td', {}, String(w[key])))))))),
+      button('Copy the numbers', { icon: 'copy', size: 'sm', onClick: () => void copy() }));
   }
 
   /* ---------- body ---------- */
@@ -246,6 +272,7 @@ export async function render(container, _params, { query }) {
     idlePanel = documentsPanel();
     desk = createDesk({
       suggestions: sample() ? SAMPLE_QUESTIONS : [], idle: idlePanel.el, readDocument: read, before,
+      mark: async (body) => { await api.post('/api/desk/mark', body); if (body.helped === false) void drawGaps(); },
       ask: async (question, opts) => {
         const result = await askOver('/api/desk/ask', { question, allow: [...allowed] }, { ...opts, stream: api.stream });
         void drawGaps();
@@ -263,6 +290,7 @@ export async function render(container, _params, { query }) {
   drawStatus();
   drawBody();
   void drawGaps();
+  void drawUse();
   schedule();
   const awake = () => { if (document.visibilityState === 'visible') void refresh(); };
   document.addEventListener('visibilitychange', awake);

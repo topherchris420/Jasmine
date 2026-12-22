@@ -1,5 +1,6 @@
 import { decodeEntities, xmlToJson } from '../integrations/xml.ts';
 import { extractPdfPages } from './pdf.ts';
+import { readPdfPages } from './pdf-text.ts';
 import { readZipEntries } from './zip.ts';
 
 export type DocumentFormat = 'pdf' | 'docx' | 'pptx' | 'xlsx' | 'html' | 'markdown' | 'text' | 'csv' | 'json' | 'xml';
@@ -45,6 +46,12 @@ export function detectFormat(bytes: Uint8Array, filename = '', mime = '', hint =
   const text = Buffer.from(bytes.subarray(0, 512)).toString('utf8').trimStart().toLowerCase();
   if (text.startsWith('<!doctype html') || text.startsWith('<html')) return 'html';
   return 'text';
+}
+
+/** Reads a document. Everything in Jasmine that opens a file uses this; `extractDocument` reads only simple PDFs. */
+export async function readDocument(bytes: Uint8Array, opts: ExtractOptions = {}, signal?: AbortSignal): Promise<ExtractedDocument> {
+  if (detectFormat(bytes, opts.filename, opts.mime, opts.format) !== 'pdf') return extractDocument(bytes, opts);
+  return { format: 'pdf', pages: await readPdfPages(bytes, signal) };
 }
 
 export function extractDocument(bytes: Uint8Array, opts: ExtractOptions = {}): ExtractedDocument {

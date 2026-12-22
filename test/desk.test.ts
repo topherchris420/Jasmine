@@ -1,7 +1,8 @@
-import { createServer as createHttp } from 'node:http';
+import { createServer as createHttp, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { teamDoor } from '../src/api/team-door.ts';
 import type { GroundedAnswer } from '../src/service/evidence.ts';
 import { DESK } from '../src/service/desk.ts';
 import { docx } from './fixtures.ts';
@@ -11,7 +12,7 @@ import { createTestApp, jsonRequest, readEvents, withHttp, type TestApp } from '
    Jasmine's checks and not a model's judgement. */
 interface Asked { messages: { role: string; content: string }[]; tools?: unknown; response_format?: unknown }
 type Reply = Record<string, unknown> | string;
-async function modelServer(reply: (kind: 'read' | 'closest' | 'covers' | 'contradicts' | 'wording', body: Asked, passage: (words: string) => number) => Reply) {
+async function modelServer(reply: (kind: 'read' | 'closest' | 'covers' | 'contradicts' | 'wording' | 'words', body: Asked, passage: (words: string) => number) => Reply) {
   const asked: Asked[] = [];
   const server = createHttp(async (req, res) => {
     let raw = '';
@@ -21,7 +22,7 @@ async function modelServer(reply: (kind: 'read' | 'closest' | 'covers' | 'contra
     const body = JSON.parse(raw) as Asked;
     asked.push(body);
     const schema = JSON.stringify(body.response_format ?? '');
-    const kind = schema.includes('quotes') ? 'read' : schema.includes('same_situation') ? 'contradicts' : schema.includes('same_meaning') ? 'wording' : schema.includes('answers') ? 'covers' : 'closest';
+    const kind = schema.includes('quotes') ? 'read' : schema.includes('same_situation') ? 'contradicts' : schema.includes('same_meaning') ? 'wording' : schema.includes('answers') ? 'covers' : schema.includes('words') ? 'words' : 'closest';
     const shown = body.messages.at(-1)!.content.split('<passage ').slice(1);
     const content = reply(kind, body, (words) => shown.findIndex((p) => p.includes(words)) + 1);
     res.end(JSON.stringify({ model: 'fixture-model', choices: [{ message: { role: 'assistant', content: typeof content === 'string' ? content : JSON.stringify(content) }, finish_reason: 'stop' }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
@@ -326,6 +327,40 @@ describe('documents', () => {
   });
 });
 
+describe('a long handbook', () => {
+  const filler = Array.from({ length: 40 }, (_, i) => `## Topic ${i + 1}\nStore item ${i + 1} goes on shelf ${i + 1}. ${'Keep the area tidy and tell the lead when stock is low. '.repeat(5)}`).join('\n\n');
+  const add = async () => t.app.knowledge.wait((await t.app.desk.add({ text: `${filler}\n\n## Illness\nAfter vomiting, stay away for 24 hours.`, title: 'Handbook' })).id);
+
+  it('is searched with the handbook’s words too, and only passages that answer are read', async () => {
+    model = await modelServer((kind, body, at) => {
+      const text = body.messages.at(-1)!.content;
+      if (kind === 'words') return { words: ['vomiting', 'illness'] };
+      if (kind === 'covers') return { answers: text.includes('After vomiting') };
+      if (kind === 'read') return { quotes: [{ passage: at('After vomiting'), quote: 'After vomiting, stay away for 24 hours.' }], outcome: 'answered', answer: 'Stay away for 24 hours after vomiting.' };
+      return nothing(kind);
+    });
+    connect(t, model.url);
+    await add();
+    await withHttp(t.app, async (base) => {
+      const { last } = await ask(base, 'I was throwing up. When am I back?');
+      expect(last).toMatchObject(['answer', { outcome: 'answered', citations: [{ quote: 'After vomiting, stay away for 24 hours.' }] }]);
+    });
+    const read = model.asked.filter((b) => JSON.stringify(b.response_format).includes('quotes'));
+    expect(read).toHaveLength(1);
+    expect(read[0]!.messages.at(-1)!.content.split('<passage ')).toHaveLength(2);
+  });
+
+  it('has no answer when no passage answers by itself, whatever the search found', async () => {
+    model = await modelServer((kind) => (kind === 'words' ? { words: ['shelf'] } : kind === 'read' ? { quotes: [{ passage: 1, quote: 'Store item 1 goes on shelf 1.' }], outcome: 'answered', answer: 'Shelf 1.' } : nothing(kind)));
+    connect(t, model.url);
+    await add();
+    await withHttp(t.app, async (base) => {
+      const { last } = await ask(base, 'Where is the fire extinguisher kept?');
+      expect(last).toMatchObject(['answer', { outcome: 'not_found', reason: 'not_in_documents', citations: [] }]);
+    });
+  });
+});
+
 describe('the team page', () => {
   it('needs the code, answers from the live version and shows no run ids or original files', async () => {
     model = await modelServer((kind) => (kind === 'read' ? { quotes: [{ passage: 1, quote: 'Lock the gate at 7 pm.' }], outcome: 'answered', answer: 'Lock the gate at 7 pm.' } : nothing(kind)));
@@ -346,9 +381,45 @@ describe('the team page', () => {
       expect(events.at(-1)).toMatchObject(['answer', { outcome: 'answered', answer: 'Lock the gate at 7 pm.' }]);
       expect(events.at(-1)![1]).not.toHaveProperty('runId');
       expect((await call('/api/desk/team/document', 'POST', { code, document: doc.id })).data).toMatchObject({ title: 'Yard rules', original: null });
+      const { mark } = events.at(-1)![1] as { mark: string };
+      const [run] = t.app.db.all<{ id: string }>("SELECT id FROM runs WHERE source = 'ask'");
+      expect(mark).not.toContain(run!.id);
+      expect((await call('/api/desk/team/mark', 'POST', { code, mark, opened: true })).status).toBe(200);
+      expect((await call('/api/desk/team/mark', 'POST', { code, mark, helped: false })).status).toBe(200);
+      expect((await call('/api/desk/team/mark', 'POST', { code, mark: 'made-up', helped: true })).status).toBe(404);
+      expect((await call('/api/desk/team/mark', 'POST', { code: 'aaaa-aaaa-aaaa-aaaa', mark, helped: true })).status).toBe(403);
+      expect(t.app.desk.gaps()).toMatchObject([{ outcome: 'missed', question: 'When do I lock the gate?' }]);
+      // The owner's own question is not the team's, and the same question answered again clears the entry.
+      const own = await ask(base, 'When do I lock the gate?');
+      expect(t.app.desk.pilot()).toMatchObject({ open: 0, cleared: 1, weeks: [{ questions: 1, answered: 1, opened: 1, helped: 0, missed: 1, notFound: 0 }] });
+      expect((await call('/api/desk/team/mark', 'POST', { code, mark: own.last![1]['mark'], helped: true })).status).toBe(404);
       await call('/api/desk/team', 'DELETE');
       expect((await call('/api/desk/team/open', 'POST', { code })).status).toBe(403);
     });
+  });
+});
+
+describe('sharing from a computer that keeps Studio to itself', () => {
+  it('opens a second address with the team page and nothing else, and closes it again', async () => {
+    model = await modelServer((kind) => nothing(kind));
+    connect(t, model.url);
+    const page = async (name: string, _method: string, res: ServerResponse) => { res.end(`file ${name}`); };
+    t.app.desk.door = teamDoor(t.app, 0, page, '127.0.0.1');
+    await t.app.knowledge.wait((await t.app.desk.add({ text: 'Lock the gate at 7 pm.', title: 'Yard rules' })).id);
+    await new Promise((r) => setImmediate(r));
+    expect((await t.app.desk.status()).canShare).toBe(true);
+    const { code } = await t.app.desk.startTeam([]);
+    const port = new URL(t.app.desk.door.address()!).port;
+    const at = (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init);
+    expect(await (await at('/desk.html')).text()).toBe('file desk.html');
+    expect((await at('/api/desk/team/open', { method: 'POST', body: JSON.stringify({ code }) })).status).toBe(200);
+    expect((await at('/api/desk/team/open', { method: 'POST', body: JSON.stringify({ code: 'aaaa-aaaa-aaaa-aaaa' }) })).status).toBe(403);
+    // Everything that makes Studio is missing here, not merely refused.
+    for (const path of ['/', '/ask', '/index.html', '/healthz', '/api/desk', '/api/desk/gaps', '/api/connections', '/api/auth/session', '/js/main.js', '/js/pages/ask.js', '/sample/desk.json', '/js/..%2f..%2fpackage.json', '/fonts/../index.html']) expect([path, (await at(path)).status]).toEqual([path, 404]);
+    for (const [path, method] of [['/api/desk/documents', 'POST'], ['/api/desk/ask', 'POST'], ['/api/desk/team', 'POST'], ['/api/desk/team', 'DELETE'], ['/graphql', 'POST'], ['/mcp', 'POST']] as const) expect([path, (await at(path, { method, body: '{}' })).status]).toEqual([path, 404]);
+    t.app.desk.stopTeam();
+    await expect(at('/desk.html')).rejects.toThrow();
+    expect((await t.app.desk.status()).team).toBeNull();
   });
 });
 

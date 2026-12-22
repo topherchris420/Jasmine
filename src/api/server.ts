@@ -11,9 +11,10 @@ import { createApi } from './graphql.ts';
 import { acceptsHtml, clientIp, errorBody, Reply, HANDLED, readJson, readBody, Router, send, statusFor, RateLimiter, type Access, type Req } from './http.ts';
 import { noticePage } from '../../hosting/notice.mjs';
 import { sessionToken } from '../service/sessions.ts';
-import { registerDesk } from './desk.ts';
+import { registerDesk, registerTeam } from './desk.ts';
 import { registerPublic } from './public.ts';
 import { registerRest } from './rest.ts';
+import { teamDoor } from './team-door.ts';
 
 export interface ServerOptions {
   /** Required `x-project-id` header value on authenticated routes. */
@@ -152,6 +153,7 @@ export function createServer(app: Jasmine, opts: ServerOptions = {}): http.Serve
   });
   registerRest(router, app);
   registerDesk(router, app);
+  registerTeam(router, app);
   registerMcp(router, app);
   registerPublic(router, app);
 
@@ -270,8 +272,14 @@ async function main() {
     console.log(`GraphQL API:     ${base}/graphql`);
     console.log(`Models:          chat via ${chat?.name ?? 'none'}, embeddings via ${embedding?.kind === 'builtin' ? 'built-in lexical embeddings' : embedding?.name ?? 'none'} (manage connections at ${base}/models)`);
   });
+  // On a computer that keeps Studio to itself, sharing the handbook opens one more address with nothing but the team page.
+  if (loopback && !env['JASMINE_GATEWAY_SECRET']) {
+    app.desk.door = teamDoor(app, Number(env['TEAM_PORT'] ?? port + 1), (name, method, res) => sendFile(path.join(PUBLIC_DIR, name), method, res));
+    if (app.desk.shared) await app.desk.door.open().catch((error: Error) => console.warn(`[jasmine] ${error.message}`));
+  }
   const shutdown = () => {
     server.close();
+    app.desk.door?.close();
     void app.close().finally(() => process.exit(0));
   };
   process.on('SIGINT', shutdown);

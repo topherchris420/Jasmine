@@ -4,7 +4,7 @@ import { HANDLED, openStream, RateLimiter, Reply, type Req, type Router } from '
 
 const hostsFrom = (value: unknown): string[] => (Array.isArray(value) ? value.filter((h): h is string => typeof h === 'string').slice(0, 10) : []);
 
-/** Routes for Ask your handbook. Everything is admin-only except the team page's, which need the code the owner shared. */
+/** Routes for the owner of Ask your handbook. All of them are admin-only. */
 export function registerDesk(router: Router, app: Jasmine): void {
   const desk = app.desk;
 
@@ -18,6 +18,12 @@ export function registerDesk(router: Router, app: Jasmine): void {
     return new Reply(201, await desk.add({ ...(typeof body.fileId === 'string' ? { fileId: body.fileId } : {}), ...(typeof body.text === 'string' ? { text: body.text } : {}), ...(typeof body.title === 'string' ? { title: body.title.slice(0, 200) } : {}) }, hostsFrom(body.allow)));
   });
   router.get('/api/desk/gaps', 'admin', () => desk.gaps());
+  router.get('/api/desk/pilot', 'admin', () => desk.pilot());
+  router.post('/api/desk/mark', 'admin', async (req) => {
+    const body = await req.json<{ mark?: unknown; opened?: unknown; helped?: unknown }>(20_000);
+    desk.mark(body.mark, body);
+    return { saved: true };
+  });
   router.get('/api/desk/documents/:id', 'admin', (req) => {
     const doc = desk.read(req.params['id']!);
     return { ...doc, original: doc.fileId ? `/api/desk/documents/${encodeURIComponent(doc.id)}/original` : null };
@@ -44,18 +50,27 @@ export function registerDesk(router: Router, app: Jasmine): void {
   router.post('/api/desk/team', 'admin', async (req) => desk.startTeam(hostsFrom((await req.json<{ allow?: unknown }>(20_000)).allow)));
   router.delete('/api/desk/team', 'admin', () => { desk.stopTeam(); return { shared: false }; });
 
-  /* The team page. The code travels in the body, never in a URL that a proxy or browser history would keep. */
+}
+
+/** Routes for the team page. They need the code the owner shared, which travels in the body, never in a URL that a proxy or browser history would keep. */
+export function registerTeam(router: Router, app: Jasmine): void {
+  const desk = app.desk;
   const visits = new RateLimiter(120, 60_000);
   const questions = new RateLimiter(12, 60_000);
   const open = async (req: Req) => {
     if (!visits.allow(req.ip)) throw new EngineError('RATE_LIMITED', 'Too many requests. Wait a minute and try again.');
-    const body = await req.json<{ code?: unknown; question?: unknown; document?: unknown }>(20_000);
+    const body = await req.json<{ code?: unknown; question?: unknown; document?: unknown; mark?: unknown; opened?: unknown; helped?: unknown }>(20_000);
     return { body, share: desk.openTeam(body.code) };
   };
   router.post('/api/desk/team/open', 'public', async (req) => desk.teamStatus((await open(req)).share));
   router.post('/api/desk/team/document', 'public', async (req) => {
     const { id, title, passages } = desk.read(String((await open(req)).body.document ?? ''));
     return { id, title, passages, original: null };
+  });
+  router.post('/api/desk/team/mark', 'public', async (req) => {
+    const { body } = await open(req);
+    desk.mark(body.mark, body, true);
+    return { saved: true };
   });
   router.post('/api/desk/team/ask', 'public', async (req) => {
     const { body, share } = await open(req);
@@ -91,7 +106,7 @@ async function follow(app: Jasmine, req: Req, requestId: string, owner: boolean)
       ...details,
     });
   } else {
-    stream.send('answer', { ...answer, ...details });
+    stream.send('answer', { ...answer, ...details, mark: app.desk.markToken(requestId) });
   }
   stream.close();
   return HANDLED;

@@ -1,6 +1,6 @@
 import { EngineError } from '../errors.ts';
 import { oauthFetch, boundedBytes, type OAuthOptions } from '../integrations/oauth.ts';
-import { extractDocument } from '../vector/extract.ts';
+import { readDocument } from '../vector/extract.ts';
 import { bool, f, jsonField, loadFile, required, str, val } from './common.ts';
 import type { FieldSpec, NodeContext, NodeHandler, NodeSpec } from './types.ts';
 
@@ -35,7 +35,7 @@ const apiJson = async (oauth: OAuthOptions, url: string, init: RequestInit = {})
 async function fileOutput(response: Response, name: string, metadata: Record<string, unknown>) {
   const mime = response.headers.get('content-type')?.split(';')[0] ?? 'text/plain';
   const bytes = await boundedBytes(response);
-  const doc = extractDocument(bytes, { filename: name, mime });
+  const doc = await readDocument(bytes, { filename: name, mime });
   return { metadata, name, mime, bytes: bytes.length, content: doc.pages.join('\n\n'), pages: doc.pages, ...(doc.rows ? { rows: doc.rows } : {}), document_id: String(metadata['id'] ?? ''), document_name: name, document_url: String(metadata['webViewLink'] ?? metadata['webUrl'] ?? '') };
 }
 

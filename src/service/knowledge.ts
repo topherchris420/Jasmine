@@ -5,7 +5,7 @@ import { EngineError, toEngineError } from '../errors.ts';
 import { crawl, scrapePage } from '../integrations/web.ts';
 import { embed, type LLMRouter, type ModelRef } from '../llm/router.ts';
 import { chunkText } from '../vector/chunking.ts';
-import { extractDocument, type DocumentFormat } from '../vector/extract.ts';
+import { readDocument, type DocumentFormat } from '../vector/extract.ts';
 import type { VectorStore } from '../vector/store.ts';
 import type { FileStore } from './files.ts';
 
@@ -230,7 +230,7 @@ export class KnowledgeService {
         return [{ title, source: 'text', text: req.text! }];
       case 'file': {
         const file = await this.files.read(req.fileId!);
-        const doc = extractDocument(file.bytes, { filename: file.name, mime: file.mime, headings: !!req.sections });
+        const doc = await readDocument(file.bytes, { filename: file.name, mime: file.mime, headings: !!req.sections }, signal);
         if (doc.format === 'csv' && doc.rows) {
           return doc.rows.map((row, i) => ({ title, source: file.name, page: i + 1, unit: 'row' as const, text: Object.entries(row).map(([k, v]) => `${k}: ${String(v)}`).join('\n') }));
         }

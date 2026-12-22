@@ -133,6 +133,14 @@ mark { color: var(--marker-ink); background: linear-gradient(var(--marker), var(
 .gaps li strong { font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
 .gaps li p { margin: 2px 0 0; color: var(--text-2); font-size: 14px; }
 .gaps li a { font-size: 13.5px; }
+.use-table { overflow-x: auto; margin: 14px 0; }
+.use-table table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.use-table th, .use-table td { padding: 9px 18px 9px 0; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); font-weight: 400; }
+.use-table thead th { color: var(--text-2); font-size: 13px; }
+.use-table th:first-child { text-align: left; }
+.answer-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-2); font-size: 14px; }
+.answer-verdict p { margin: 0; }
+.answer-verdict p:focus { outline: none; }
 
 .team-link { display: flex; gap: 8px; }
 .team-link .input { font-family: var(--mono); font-size: 13px; }

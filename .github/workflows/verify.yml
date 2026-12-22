@@ -26,3 +26,36 @@ jobs:
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD" && git rev-parse HEAD
       - run: npm ci --ignore-scripts
       - run: npm run verify
+
+  # Start Jasmine is what people without a terminal use, so it runs for real on each system, without Node on the path.
+  start:
+    name: Start Jasmine on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Start it and open the page (Mac and Linux)
+        if: runner.os != 'Windows'
+        run: |
+          env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$HOME" "./Start Jasmine.command" --no-open < /dev/null > start.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:8787/healthz && break; sleep 2; done
+          cat start.log
+          test -x .runtime/node/bin/node
+          curl -sf http://127.0.0.1:8787/ask | grep -q '<title>'
+      - name: Start it and open the page (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $env:Path = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
+          Start-Process cmd.exe -ArgumentList '/c', '"Start Jasmine.bat" --no-open < NUL > start.log 2>&1' -WindowStyle Hidden
+          foreach ($i in 1..90) { try { Invoke-WebRequest http://127.0.0.1:8787/healthz -UseBasicParsing | Out-Null; break } catch { Start-Sleep 2 } }
+          Get-Content start.log
+          if (-not (Test-Path .runtime\node\node.exe)) { throw 'Node.js was not downloaded' }
+          if ((Invoke-WebRequest http://127.0.0.1:8787/ask -UseBasicParsing).Content -notmatch '<title>') { throw 'The page did not open' }

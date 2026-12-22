@@ -4,35 +4,47 @@ A pilot guide for one team. Allow about twenty minutes, plus the time your model
 
 ## Set it up
 
-1. Install [Node.js 24](https://nodejs.org/) and a model server. With Ollama: `ollama pull llama3.2`.
-2. Start Jasmine with `npm ci` and `npm start`, then open **http://127.0.0.1:8787/ask**.
+1. [Download Jasmine](https://github.com/topherchris420/Jasmine/archive/refs/heads/master.zip), unzip it, and move the folder somewhere it can stay.
+2. Double-click **Start Jasmine.command** on a Mac, or **Start Jasmine.bat** on Windows. On Linux, run `sh "Start Jasmine.command"`. Keep the window that opens; closing it stops Jasmine.
 3. Choose **Use the sample handbook** and ask one of the suggested questions. Compare the highlighted sentence with the answer. Then ask about parental leave, which the sample doesn’t cover.
 4. Choose **Add your documents** and add two or three that people ask about. The sample goes away by itself.
 5. Ask five questions you already know the answers to, and open the source each time. Do this before you share anything.
+
+**The first start** takes a few minutes. If Node.js 24 isn’t on the computer, Jasmine downloads a copy from nodejs.org into its own folder and checks it. It then helps you install [Ollama](https://ollama.com/), offers to download a free model (LFM3 1.7B, about 1 GB) and opens the page.
+
+**Your computer will ask you to confirm it once,** because Jasmine isn’t signed with Apple or Microsoft yet. On a Mac, open **System Settings**, then **Privacy & Security**, and choose **Open Anyway**. On Windows, choose **More info**, then **Run anyway**.
+
+**About the model.** LFM3 is made by Liquid AI. Its licence is free for businesses with less than $10 million in yearly revenue; larger ones need an agreement with Liquid AI or another model. Any model you connect under **Models** works.
 
 Jasmine reads PDF, Word, PowerPoint, Excel, HTML, CSV, Markdown and plain text. Adding a file with the same name replaces the earlier version once the new one has been read, so last year’s handbook doesn’t show up as a contradiction.
 
 ## Share it with one team
 
-Jasmine without a key answers only on the computer it runs on. To let others in, restart it with a key and an address they can reach:
+Choose **Share with your team**, then **Create the link**. People on the same network can open it on a phone or a computer while Jasmine is running.
 
-```bash
-JASMINE_API_KEY=choose-a-long-secret HOST=0.0.0.0 npm start
-```
-
-Sign in with that key, open **Ask your handbook**, and choose **Share with your team**. Teammates get a link such as `http://192.168.1.20:8787/desk.html#…`.
+The link goes to a second address, such as `http://192.168.1.20:8788`, that has the team page and nothing else. Studio, your settings and your files aren’t on it, and they stay reachable only from your own computer. If your computer asks whether Node.js may accept connections, allow it.
 
 - The link can ask questions and read these documents. It can’t open Studio, change documents, see other people’s questions or run another workflow.
 - Anyone who has the link can use it. **Make a new link** stops the old one, and **Stop sharing** turns it off.
-- Questions are saved with their answers under **Runs**. The page tells people that.
+- Questions are saved with their answers under **Runs**, along with whether the answer helped. No names are kept. The page tells people that.
 - If you change to a hosted model on another host, the link stops answering until you share it again and approve that host.
-- `http://` on an office network is not encrypted. For anything beyond a trusted network, put Jasmine behind HTTPS as [Operations](OPERATIONS.md) describes.
+- The address can change when the computer joins another network. Copy the link again from **Share with your team**.
+- `http://` on an office network is not encrypted. To reach people elsewhere, or to run Jasmine on a server, give it a key and HTTPS as [Operations](OPERATIONS.md) describes.
 
-## The first week
+## The first two weeks
 
-Under the desk, **What to fix in your documents** lists questions nobody could get answered and passages that contradict each other. Fix the document, add it again, and the entry clears the next time the question is asked. That list is often the most useful result of a pilot.
+**What to fix in your documents**, under the desk, lists questions nobody could get answered, passages that contradict each other, and answers someone said didn’t help. Fix the document and add it again. The entry clears the next time the question is asked. That list is often the most useful result of a pilot.
 
-A pilot is going well if people open the source, stop asking a manager the same five things, and the list gets shorter.
+**How your team uses it** counts the questions asked from the team link each week: how many were answered, how often someone opened the source, and how often people said the answer helped. Your own questions aren’t counted and nobody is named. **Copy the numbers** pastes into a spreadsheet.
+
+Agree before you start what would make you keep it. For example:
+
+| Look at | Keep going if |
+| --- | --- |
+| Questions each week, divided by the number of people | It’s higher in the second week than the first |
+| **Didn’t help**, and wrong answers you find yourself | You check every one, and none could have hurt someone |
+| **What to fix** | The list gets shorter, because someone fixed a document |
+| The manager | They would be annoyed if you took it away |
 
 ## What each result means
 
@@ -46,7 +58,7 @@ A pilot is going well if people open the source, stop asking a manager the same 
 
 ### How an answer is checked
 
-1. A short set of documents is read whole. A longer one is searched first, and the best eight passages are read.
+1. A short set of documents is read whole. A longer one is searched, with your words and with the words a handbook would use for the same thing. The model then judges the best passages one at a time, and only those that answer the question are read together.
 2. Every quote must exist in a passage the model was shown. Quotes that don’t are thrown away. If none is left, there is no answer.
 3. Jasmine compares amounts, times and durations across the documents itself. This step doesn’t use the model.
 4. A passage that doesn’t answer the question by itself is set aside.

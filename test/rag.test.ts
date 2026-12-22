@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { JasmineDb } from '../src/db/database.ts';
 import { lexicalEmbedding, MockLLMProvider } from '../src/llm/providers.ts';
 import { chunkText } from '../src/vector/chunking.ts';
-import { extractDocument, htmlToText, parseCsv } from '../src/vector/extract.ts';
+import { PDFDocument } from 'pdf-lib';
+import { extractDocument, htmlToText, parseCsv, readDocument } from '../src/vector/extract.ts';
 import { matchesFilter, parseFilter } from '../src/vector/filters.ts';
 import { extractPdfPages } from '../src/vector/pdf.ts';
 import { VectorStore } from '../src/vector/store.ts';
@@ -106,6 +107,17 @@ describe('chunking and extraction', () => {
 });
 
 describe('knowledge bases and RAG nodes', () => {
+  it('reads PDF text that design software places inside a form', async () => {
+    const inner = await PDFDocument.create();
+    inner.addPage([300, 200]).drawText('Wash your hands for 20 seconds.', { x: 20, y: 100, size: 12 });
+    const outer = await PDFDocument.create();
+    const [form] = await outer.embedPdf(await inner.save());
+    outer.addPage([300, 200]).drawPage(form!);
+    const bytes = await outer.save();
+    expect(extractPdfPages(bytes)).toEqual(['']);
+    expect(await readDocument(bytes, { filename: 'a.pdf' })).toEqual({ format: 'pdf', pages: ['Wash your hands for 20 seconds.'] });
+  });
+
   it('ingests text and files, answers with references, and cleans up documents', async () => {
     const llm = new MockLLMProvider({ respond: (req) => `Answer from: ${req.messages.at(-1)!.content.includes('Reset password') ? 'passwords doc' : 'nothing'}` });
     const t = await createTestApp({ llm });

@@ -10,3 +10,6 @@ __pycache__/
 .env.*
 !.env.example
 .vercel/
+
+# Node.js fetched by Start Jasmine
+.runtime/

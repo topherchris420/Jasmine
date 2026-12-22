@@ -20,19 +20,29 @@ When two documents disagree, Jasmine shows both and doesn’t choose. When none 
 
 ## Use your own documents
 
-You need [Node.js 24](https://nodejs.org/) and a model. [Ollama](https://ollama.com/) runs one free on your computer.
+1. [Download Jasmine](https://github.com/topherchris420/Jasmine/archive/refs/heads/master.zip) and unzip it.
+2. Double-click **Start Jasmine.command** on a Mac, or **Start Jasmine.bat** on Windows.
+3. Drop in a handbook and ask.
+
+The first start takes a few minutes. It fetches what Jasmine needs into that folder, helps you get [Ollama](https://ollama.com/) and a free model, and opens the page. Jasmine isn’t signed with Apple or Microsoft yet, so [your computer will ask you to confirm the first time](docs/ANSWER_DESK.md#set-it-up).
+
+<details><summary>Start from a terminal, or use another model</summary>
+
+With [Node.js 24](https://nodejs.org/) and Ollama:
 
 ```bash
 git clone https://github.com/topherchris420/Jasmine.git
 cd Jasmine
 npm ci
-ollama pull llama3.2
+ollama pull lfm3:1.7b
 npm start
 ```
 
-Open **[127.0.0.1:8787/ask](http://127.0.0.1:8787/ask)**, drop in a handbook and ask. LM Studio, llama.cpp, vLLM and hosted providers work too; choose one under **Models**.
+Then open [127.0.0.1:8787/ask](http://127.0.0.1:8787/ask). LM Studio, llama.cpp, vLLM and hosted providers work too; choose one under **Models**.
 
-To let your team ask, choose **Share with your team**. They get a link to a page that can only ask questions and read the sources. The [pilot guide](docs/ANSWER_DESK.md) takes one team through setup, sharing and the first week.
+</details>
+
+To let your team ask, choose **Share with your team**. They get a link to a page that can only ask questions and read the sources. Jasmine then lists what to fix in your documents: questions nobody could get answered, rules that contradict each other, and answers people said didn’t help. The [pilot guide](docs/ANSWER_DESK.md) takes one team through setup, sharing and the first two weeks.
 
 ## Privacy
 
