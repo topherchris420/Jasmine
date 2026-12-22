@@ -289,7 +289,7 @@ export class Canvas {
     const firstUser = Array.isArray(v.prompts) ? (v.prompts.find((p) => p.role === 'user') ?? v.prompts[0])?.content : undefined;
     let text = '';
     if (type === 'apiNode') text = `${v.method ?? 'GET'} ${v.url ?? ''}`;
-    else if (type === 'RAGNode' || /search|Index|vector/i.test(type)) text = [Array.isArray(v.vectorDB) ? v.vectorDB[0] : v.vectorDB].filter(Boolean).map((c) => `knowledge: ${c}`).join('');
+    else if (type === 'RAGNode' || type === 'evidenceAnswerNode' || /search|Index|vector/i.test(type)) text = [Array.isArray(v.vectorDB) ? v.vectorDB[0] : v.vectorDB].filter(Boolean).map((c) => `knowledge: ${c}`).join('');
     else if (type === 'codeNode') text = String(v.code ?? '').split('\n').find((l) => l.trim() && !l.trim().startsWith('//')) ?? '';
     else if (type === 'cronNode') text = `${v.cronExpression ?? ''} ${v.cronTimezone ?? ''}`;
     else if (type === 'localFolderNode') text = v.folderPath || 'Choose a folder';

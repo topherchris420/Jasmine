@@ -18,6 +18,8 @@ export interface ExtractOptions {
   mime?: string;
   format?: string;
   csv?: CsvOptions;
+  /** Mark Word headings with `#`, as Markdown and HTML headings are, so a passage can name its section. */
+  headings?: boolean;
 }
 
 export function detectFormat(bytes: Uint8Array, filename = '', mime = '', hint = ''): DocumentFormat {
@@ -54,7 +56,7 @@ export function extractDocument(bytes: Uint8Array, opts: ExtractOptions = {}): E
       const files = readZipEntries(bytes, (n) => n === 'word/document.xml');
       const xml = files.get('word/document.xml');
       if (!xml) throw new Error('Not a Word document (word/document.xml missing)');
-      return { format, pages: [wordText(xml.toString('utf8'))] };
+      return { format, pages: [wordText(xml.toString('utf8'), opts.headings)] };
     }
     case 'pptx': {
       const files = readZipEntries(bytes, (n) => /^ppt\/slides\/slide\d+\.xml$/.test(n));
@@ -86,9 +88,12 @@ export function extractDocument(bytes: Uint8Array, opts: ExtractOptions = {}): E
 
 const slideNo = (name: string) => Number(/slide(\d+)\.xml$/.exec(name)?.[1] ?? 0);
 
-function wordText(xml: string): string {
+function wordText(xml: string, headings = false): string {
+  const marked = headings
+    ? xml.replace(/<w:p[ >](?:(?!<\/w:p>)[\s\S])*?<w:pStyle w:val="Heading([1-6])"\/>/g, (paragraph, level: string) => `${paragraph}${'#'.repeat(Number(level))} `)
+    : xml;
   return decodeEntities(
-    xml
+    marked
       .replace(/<w:tab\/>/g, '\t')
       .replace(/<w:br[^>]*\/>/g, '\n')
       .replace(/<\/w:p>/g, '\n')

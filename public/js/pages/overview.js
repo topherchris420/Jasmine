@@ -21,6 +21,7 @@ export async function render(container, _params, { navigate, query }) {
       h('p', { class: 'lede' }, 'Describe the job. Jasmine will propose a workflow for you to review.'),
       composer({ navigate, initial: query?.get('describe') || undefined }),
       h('div', { class: 'hero-alt' },
+        h('a', { href: '/ask', 'data-link': '' }, 'Ask your handbook', icon('arrowRight', 14)),
         h('a', { href: '/templates', 'data-link': '' }, 'Browse templates', icon('arrowRight', 14)),
         h('a', { href: '#', onClick: (e) => { e.preventDefault(); void openCreate(navigate, 'blank'); } }, 'Open a blank canvas', icon('arrowRight', 14)))),
     h('aside', { class: 'home-aside', 'aria-label': 'Workspace setup' }, progress,

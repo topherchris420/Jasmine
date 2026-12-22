@@ -15,11 +15,11 @@ beforeEach(() => {
   mocked.catalog.mockResolvedValue({ list: [], byType: new Map() });
 });
 
-describe('First-time experience: three ways in', () => {
-  it('offers Explore, Connect and Build as the first choices', async () => {
+describe('First-time experience: the ways in', () => {
+  it('puts the handbook first, then Explore, Connect and Build', async () => {
     mocked.get.mockImplementation(routes([['/api/setup', { project: { name: 'My workspace' }, connections: 0 }]]));
     await setup(document.querySelector('main'), {}, { navigate: vi.fn(), ...query('') });
-    expect([...document.querySelectorAll('.path-card h2')].map(e => e.textContent)).toEqual(['Explore Jasmine', 'Connect my AI', 'Build something']);
+    expect([...document.querySelectorAll('.path-card h2')].map(e => e.textContent)).toEqual(['Ask your handbook', 'Explore Jasmine', 'Connect my AI', 'Build something']);
   });
 
   it('runs a real model-free workflow and shows each step finish, without configuring a model', async () => {

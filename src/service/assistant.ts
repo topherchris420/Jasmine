@@ -368,7 +368,7 @@ export class EditorAssistant {
       const share = Math.round((s.durationMs / total) * 100);
       if (share < 15) continue;
       const node = nodes.find((n) => n.id === s.nodeId);
-      const model = /LLMNode|RAGNode|InstructorLLMNode|agentClassifierNode|agentNode/.test(s.nodeType);
+      const model = /LLMNode|RAGNode|evidenceAnswerNode|InstructorLLMNode|agentClassifierNode|agentNode/.test(s.nodeType);
       findings.push({
         status: 'info', title: `“${node ? nameOf(node) : s.nodeId}” took ${Math.round(s.durationMs)} ms (${share}% of the run)`,
         detail: model ? 'Model steps dominate run time on local hardware.' : 'This step waits on another service or does heavy work.', nodeIds: [s.nodeId],
@@ -408,7 +408,7 @@ export class EditorAssistant {
     const flow = this.flowOrThrow(flowId);
     const def = structuredClone(flow.definition) as { nodes: StudioNodeLike[]; edges: StudioEdgeLike[] };
     if (!Array.isArray(def?.nodes) || !def.nodes.every((n) => n?.data?.nodeId)) return { text: 'This flow is not in the Studio format, so I cannot edit it here.' };
-    if (def.nodes.some((n) => ['RAGNode', 'searchNode', 'hybridSearchNode', 'fullTextSearchNode'].includes(n.data.nodeId))) return { text: 'This workflow already searches a knowledge collection. Open that step to change which documents it uses.' };
+    if (def.nodes.some((n) => ['RAGNode', 'evidenceAnswerNode', 'searchNode', 'hybridSearchNode', 'fullTextSearchNode'].includes(n.data.nodeId))) return { text: 'This workflow already searches a knowledge collection. Open that step to change which documents it uses.' };
     const target = def.nodes.find((n) => n.id === nodeId && n.data.nodeId === 'LLMNode') ?? def.nodes.find((n) => n.data.nodeId === 'LLMNode');
     if (!target) return { text: 'There is no “Generate Text” step to give documents to. Add one first, or describe the workflow again on the home page.' };
     const prompts = Array.isArray(target.data.values['prompts']) ? target.data.values['prompts'] as { role?: string; content?: string }[] : [];

@@ -330,6 +330,7 @@ export function mainOutputRef(node) {
     case 'localFolderNode': return `{{${id}.output.content}}`;
     case 'LLMNode': case 'multiModalLLMNode': case 'mcpNode': return `{{${id}.output.generatedResponse}}`;
     case 'RAGNode': return `{{${id}.output.modelResponse}}`;
+    case 'evidenceAnswerNode': return `{{${id}.output.answer}}`;
     case 'agentClassifierNode': return `{{${id}.output.class}}`;
     case 'scraperNode': return `{{${id}.output.markdown}}`;
     case 'extractFromFileNode': return `{{${id}.output.text}}`;
@@ -362,6 +363,7 @@ export function applySmartDefaults(def, catalog, node, sourceId) {
       fixPrompts();
       if (typeOf(trigger) === 'chatTriggerNode' && typeOf(node) === 'LLMNode') v.messages = `{{${trigger.id}.output.chatHistory}}`;
       break;
+    case 'evidenceAnswerNode': v.question = mainOutputRef(trigger) || ref; break;
     case 'RAGNode': v.queryField = mainOutputRef(trigger) || ref; if (typeOf(trigger) === 'chatTriggerNode') v.messages = `{{${trigger.id}.output.chatHistory}}`; break;
     case 'searchNode': case 'hybridSearchNode': case 'fullTextSearchNode': v.searchQuery = ref; break;
     case 'memoryRetrieveNode': if (trigger) v.searchQuery = mainOutputRef(trigger); break;

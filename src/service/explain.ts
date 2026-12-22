@@ -24,7 +24,7 @@ export interface ExplainContext {
   flowId?: string | undefined;
 }
 
-const MODEL_NODES = /LLMNode|InstructorLLMNode|agentClassifierNode|agentNode|RAGNode|mcpNode|ImageGenNode|memoryNode/;
+const MODEL_NODES = /LLMNode|InstructorLLMNode|agentClassifierNode|agentNode|RAGNode|evidenceAnswerNode|mcpNode|ImageGenNode|memoryNode/;
 
 export function explainError(error: { code?: unknown; message?: unknown; nodeId?: unknown } | null | undefined, ctx: ExplainContext = {}): Explanation {
   const code = typeof error?.code === 'string' ? error.code : 'ERROR';

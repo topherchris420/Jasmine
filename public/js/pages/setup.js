@@ -8,6 +8,7 @@ import { badge, busy, button, card, field, fill, h, icon, input, select, toast }
    model server from the runtime's point of view; Build starts from a description or a template. */
 
 const PATHS = [
+  { id: 'ask', icon: 'ask', title: 'Ask your handbook', text: 'Add a handbook, checklist or PDF. Ask in plain English and see the exact passage behind every answer.', cta: 'Start asking', href: '/ask' },
   { id: 'explore', icon: 'compass', title: 'Explore Jasmine', text: 'Run a working workflow right now. No downloads, no model and no keys.', cta: 'Start exploring' },
   { id: 'connect', icon: 'models', title: 'Connect my AI', text: 'Find Ollama or LM Studio, or add another provider. Jasmine tests the connection and explains any problem.', cta: 'Connect a model' },
   { id: 'build', icon: 'wand', title: 'Build something', text: 'Describe what you want in plain words, or start from a proven template.', cta: 'Start building' },
@@ -29,18 +30,24 @@ const HELP = {
 export async function render(container, _params, { navigate, query }) {
   const setup = await api.get('/api/setup');
   let name = setup.project.name;
-  let path = PATHS.some((p) => p.id === query.get('path')) ? query.get('path') : null;
+  let path = PATHS.some((p) => p.id === query.get('path') && !p.href) ? query.get('path') : null;
   const panel = h('div', { class: 'stack-lg' });
   const cards = h('div', { class: 'path-cards', role: 'group', 'aria-label': 'Choose how to start' });
   const choose = (id) => {
+    const { href } = PATHS.find((p) => p.id === id);
+    if (href) {
+      if (!setup.complete) void Promise.resolve(api.put('/api/setup', { complete: true })).catch(() => {});
+      navigate(href);
+      return;
+    }
     path = id;
     history.replaceState(null, '', `/setup?path=${id}`);
     drawCards();
     void drawPanel();
     panel.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
-  const drawCards = () => fill(cards, PATHS.map((p, index) => h('button', { type: 'button', class: 'path-card', 'aria-pressed': path === p.id ? 'true' : 'false', 'aria-controls': 'setup-panel', onClick: () => choose(p.id) },
-    h('span', { class: 'path-number', 'aria-hidden': 'true' }, `0${index + 1}`),
+  const drawCards = () => fill(cards, PATHS.map((p) => h('button', { type: 'button', class: 'path-card', 'aria-pressed': path === p.id ? 'true' : 'false', 'aria-controls': 'setup-panel', onClick: () => choose(p.id) },
+    h('span', { class: 'path-number', 'aria-hidden': 'true' }, icon(p.icon, 20)),
     h('div', { class: 'path-copy' }, h('h2', {}, p.title), h('p', {}, p.text)), h('span', { class: 'path-foot' }, p.cta, icon('arrowRight', 15)))));
 
   const drawPanel = async () => {
@@ -52,7 +59,7 @@ export async function render(container, _params, { navigate, query }) {
     }
     fill(panel, h('div', { class: 'page-loading', style: { height: '120px' } }, h('span', { class: 'spinner' })));
     try {
-      fill(panel, path === 'explore' ? await explore(navigate) : path === 'connect' ? await connect(query, () => choose('build')) : await build(navigate));
+      fill(panel, path === 'explore' ? await explore(navigate) : path === 'connect' ? await connect(query, { ask: () => choose('ask'), build: () => choose('build') }) : await build(navigate));
     } catch (e) {
       fill(panel, h('div', { class: 'callout callout-danger' }, icon('alert'), h('div', {}, h('strong', {}, 'This step could not load'), h('p', {}, e.message))));
     }
@@ -61,8 +68,8 @@ export async function render(container, _params, { navigate, query }) {
   const projectStatus = h('span', { class: 'small muted', role: 'status' });
   container.append(h('div', { class: 'page page-narrow setup-page' },
     h('header', { class: 'stack-sm' },
-      h('h1', {}, 'Start with one workflow.'),
-      h('p', { class: 'lede' }, 'Run an example, connect a model, or bring your own idea.')),
+      h('h1', {}, 'Start with one question.'),
+      h('p', { class: 'lede' }, 'Ask your handbook, or connect a model and build something of your own.')),
     cards,
     h('div', { id: 'setup-panel' }, panel),
     card(h('div', { class: 'row row-wrap', style: { alignItems: 'flex-end' } },
@@ -162,7 +169,8 @@ async function connect(query, next) {
         : h('div', { class: tested ? 'callout callout-success' : 'callout callout-warning' }, icon(tested ? 'checkCircle' : 'alert'), h('div', {},
           h('strong', {}, tested ? `${saved.name} is connected` : `${saved.name} is saved, but not working yet`),
           h('p', {}, tested ? `New workflows use ${saved.chatModel ?? 'its default model'} unless a step picks another.${saved.embeddingModel ? ` Document search uses ${saved.embeddingModel}.` : ''}` : 'Fix the problems above and test again under Models.'))),
-        button('Build something with it', { kind: 'primary', icon: 'wand', onClick: next }));
+        h('div', { class: 'row row-wrap' }, provider.kind === 'mock' ? null : button('Ask your handbook', { kind: 'primary', icon: 'ask', onClick: next.ask }),
+          button('Build something with it', { kind: provider.kind === 'mock' ? 'primary' : undefined, icon: 'wand', onClick: next.build })));
     } catch (e) {
       toast(e.message, 'error');
     }

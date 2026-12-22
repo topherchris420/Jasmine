@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "name": "SOP Answer Desk",
+    "description": "Answer workplace questions from your own handbooks and checklists, with the exact passage. Reports conflicting passages and missing answers instead of guessing. Open Ask your handbook to add documents.",
+    "category": "RAG",
+    "useCase": "Give new employees one place to ask how things are done, and show them where it says so.",
+    "input": "{\"question\": \"What do I do if I am sick before a shift?\"}",
+    "output": "{\"outcome\": \"answered\", \"answer\": \"…\", \"citations\": [{\"title\": \"Employee handbook\", \"location\": {\"label\": \"Page 2\"}, \"quote\": \"…\"}]}"
+  },
+  "nodes": [
+    {
+      "id": "triggerNode_1",
+      "type": "triggerNode",
+      "position": { "x": 0, "y": 0 },
+      "data": {
+        "nodeId": "graphqlNode",
+        "values": { "nodeName": "Question", "responeType": "realtime", "advance_schema": "{\n  \"question\": \"string\"\n}" },
+        "trigger": true
+      }
+    },
+    {
+      "id": "evidenceAnswerNode_1",
+      "type": "dynamicNode",
+      "position": { "x": 0, "y": 150 },
+      "data": {
+        "nodeId": "evidenceAnswerNode",
+        "values": { "nodeName": "Answer with Evidence", "question": "{{triggerNode_1.output.question}}", "vectorDB": "sop-answer-desk", "limit": 8, "thinking": "off" }
+      }
+    },
+    {
+      "id": "responseNode_triggerNode_1",
+      "type": "responseNode",
+      "position": { "x": 0, "y": 300 },
+      "data": {
+        "nodeId": "graphqlResponseNode",
+        "values": { "nodeName": "Answer and its sources", "outputMapping": "{\n  \"answer\": \"{{evidenceAnswerNode_1.output}}\"\n}" }
+      }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "triggerNode_1", "target": "evidenceAnswerNode_1", "type": "defaultEdge" },
+    { "id": "e2", "source": "evidenceAnswerNode_1", "target": "responseNode_triggerNode_1", "type": "defaultEdge" }
+  ]
+}

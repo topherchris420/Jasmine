@@ -11,6 +11,7 @@ import { createApi } from './graphql.ts';
 import { acceptsHtml, clientIp, errorBody, Reply, HANDLED, readJson, readBody, Router, send, statusFor, RateLimiter, type Access, type Req } from './http.ts';
 import { noticePage } from '../../hosting/notice.mjs';
 import { sessionToken } from '../service/sessions.ts';
+import { registerDesk } from './desk.ts';
 import { registerPublic } from './public.ts';
 import { registerRest } from './rest.ts';
 
@@ -23,13 +24,13 @@ export interface ServerOptions {
 
 const PUBLIC_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
 const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml',
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.pdf': 'application/pdf',
   '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
 };
 const STUDIO_CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'";
 // Addresses programs call: an unknown one is answered in JSON, even to a browser.
 const API_PATHS = /^\/(?:api|graphql|mcp|webhooks|assets|oauth|healthz)(?:\/|$)/;
-const SPA_PREFIXES = ['/', '/studio', '/jasmine', '/flows', '/context', '/models', '/integrations', '/deployments', '/logs', '/alerts', '/reports', '/settings', '/playground', '/prompts', '/docs', '/templates', '/setup', '/hosting'];
+const SPA_PREFIXES = ['/', '/ask', '/studio', '/jasmine', '/flows', '/context', '/models', '/integrations', '/deployments', '/logs', '/alerts', '/reports', '/settings', '/playground', '/prompts', '/docs', '/templates', '/setup', '/hosting'];
 
 const CORS_HEADERS = 'authorization, content-type, x-project-id, x-api-key, idempotency-key, x-bypass-cache, x-jasmine-signature';
 
@@ -150,6 +151,7 @@ export function createServer(app: Jasmine, opts: ServerOptions = {}): http.Serve
     return graphqlApi.execute(body.query, body.variables == null ? undefined : body.variables as Record<string, unknown>, typeof body.operationName === 'string' ? body.operationName : undefined, { scope: req.scope, apiKey: req.apiKey, bypassCache:String(req.headers['x-bypass-cache']??'').toLowerCase()==='true' });
   });
   registerRest(router, app);
+  registerDesk(router, app);
   registerMcp(router, app);
   registerPublic(router, app);
 
