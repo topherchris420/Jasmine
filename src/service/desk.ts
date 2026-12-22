@@ -396,9 +396,11 @@ export class AnswerDesk {
   /** A learned embedding model only when it runs on your own machines and answers now; otherwise built-in word matching. */
   private async localEmbedding(): Promise<{ embeddingConnection: string; embeddingModel?: string }> {
     const conn = this.app.llm.defaultFor('embedding');
-    if (conn?.embeddingModel && conn.kind !== 'mock' && conn.kind !== 'builtin') {
-      const { location } = this.where(conn);
-      if ((location === 'this-computer' || location === 'your-network') && (await this.app.connections.test(conn.id, 3000)).ok) return { embeddingConnection: conn.id, embeddingModel: conn.embeddingModel };
+    if (conn && conn.kind !== 'mock' && conn.kind !== 'builtin' && this.where(conn).location !== 'internet') {
+      const { ok, models } = await this.app.connections.test(conn.id, 3000);
+      // Nobody has to name the model in settings: one that is installed is enough.
+      const embeddingModel = conn.embeddingModel ?? models.find((m) => m.kind === 'embedding')?.id;
+      if (ok && embeddingModel) return { embeddingConnection: conn.id, embeddingModel };
     }
     return { embeddingConnection: 'builtin' };
   }

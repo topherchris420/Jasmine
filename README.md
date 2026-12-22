@@ -56,7 +56,7 @@ To let your team ask, choose **Share with your team**. They get a link to a page
 
 - **Read the passage.** Every quote is checked letter for letter against the document. The short answer above it is a model’s summary, and a model can still misread.
 - Differences in amounts, times and deadlines are found by comparing the cited passages directly. Other contradictions depend on the model noticing them.
-- Small models sometimes miss an answer that is there. A larger one misses fewer.
+- On a 60-page guide it had never seen, the small free model got 6 of 10 questions right, and correctly said “not in your documents” for all 4 that weren’t. The misses quoted a real passage that didn’t fit, or missed one that did.
 - Scanned pages have no text to read. Jasmine tells you which pages those are; run them through OCR first.
 - PDFs give a page number. Word and Markdown files give a section heading, because they have no fixed pages.
 

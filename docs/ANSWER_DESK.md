@@ -81,23 +81,34 @@ Every step, prompt and reply is under **Runs**. Open it from **How this was chec
 - Scans need OCR first. Text inside images, and tables with merged cells, may be missing or out of order.
 - It has been tried with English documents.
 - There is one desk for each workspace, and everyone with the link sees the same documents. Don’t add anything the whole team may not read.
-- On a computer without a graphics card, expect roughly 5 to 30 seconds for each question with a small model.
+- On a computer without a graphics card, expect 10 to 45 seconds for each question with a few short documents, and about a minute with a long one.
 
 Don’t rely on it alone where a wrong answer could hurt someone. The passage and the person responsible for it come first.
 
 ## What has been tested
 
-**With a real model.** LFM3-1.7B, a small model, ran through llama.cpp on a four-core computer without a graphics card. The sample results are from the pipeline as it ships. The cafe results came just before a last change that fixes the order documents are read in.
+**On two published documents Jasmine had no part in.** Granite 4 (3B) and Nomic Embed Text ran through Ollama on a four-core computer without a graphics card. The questions, and what counted as right, were written down before the runs.
 
-| Documents | Questions | Result |
+| | [FDA food worker handbook](https://www.fda.gov/media/77065/download), 45 pages | [IRS employer guide](https://www.irs.gov/pub/irs-pdf/p15.pdf), 60 pages |
 | --- | --- | --- |
-| Sample handbook, checklist and guide | 18 | 12 answers with the right passage, 1 conflict found, 5 correctly reported as not in the documents |
-| Two cafe documents written for this test, one with hidden instructions to the model | 3 | 2 answers with the right passage, 1 conflict found. The hidden instructions appeared only as quoted text, and nothing was changed |
+| How it was used | To improve Jasmine and choose the model | Run once, after everything else was final |
+| The document answers it | 9 of 14 right | 6 of 10 right |
+| It doesn’t, and Jasmine said so | 8 of 8 | 4 of 4 |
 
-Answers took 5 to 25 seconds. Two things to know about these numbers: the sample was also used while building the checks, so expect more mistakes on your own documents, and one summary left out that vacation requests must be made in writing. The passage beside it said so.
+What went wrong in the other nine:
 
-The first visit was also run in a browser: empty workspace, sample, connecting the model, an answer, an unanswerable question, adding documents, sharing the link, and asking from it at phone size in dark mode. The model server was then really stopped to check the offline state. The answers on the public sample page are recorded from this model by `scripts/record-desk-sample.ts`.
+- Six answers quoted a real passage that was beside the point or left out what was asked. Asked about a bounced payment, it gave the penalty for paying late.
+- Two said “your documents don’t answer this” when they did.
+- One showed two bonus examples as a contradiction, and they weren’t.
+
+So expect about six in ten questions on a long document to be answered well with this small model, and open the source before acting. Two FDA answers counted as right here failed the automatic check, because they cited a correct page the answer key didn’t list. A typical question took about a minute, and the slowest took almost two and a half.
+
+**The model matters.** On the same FDA questions, LFM3 1.7B gave an answer to 3 of the 8 questions the handbook doesn’t cover. Granite 4 gave none, so it is the one the starter downloads. Larger models haven’t been measured here.
+
+**The sample.** Granite 4 gave the same result and the same source as the recorded answers for all 6 suggested questions, including the contradiction. The answers on the public sample page were recorded from LFM3 1.7B by `scripts/record-desk-sample.ts`. The sample was used while building the checks, so it is easier than your own documents.
+
+**The first start.** The whole path was run on Linux from a fresh copy without Node.js: both models downloaded, the FDA handbook added in a browser (37 seconds to read), a question answered. On a Mac with an Intel processor and on Windows, an automatic test starts Jasmine and opens the page, but doesn’t download the models. A Mac with Apple silicon has not been tried.
 
 **With fixtures.** The automated tests use a scripted stand-in for the model. They show that Jasmine’s checks hold whatever a model says: made-up quotes, wrong page numbers, changed figures, conflicts, missing answers, replies that aren’t JSON, instructions hidden in documents, a model that is offline, and consent before hosted requests. They say nothing about how good a model’s answers are.
 
-**Not tested.** Hosted models, Ollama and LM Studio with this desk (they use the same connections as the rest of Jasmine), handbooks of hundreds of pages, and languages other than English.
+**Not tested.** Hosted models and LM Studio with this desk (they use the same connections as the rest of Jasmine), handbooks of hundreds of pages, languages other than English, and a real team. No pilot has been run yet.

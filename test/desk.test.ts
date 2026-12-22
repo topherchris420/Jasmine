@@ -399,6 +399,31 @@ describe('the team page', () => {
   });
 });
 
+describe('searching by meaning', () => {
+  it('uses a search model that is installed, without anyone naming it in settings', async () => {
+    const embedded: string[] = [];
+    const server = createHttp(async (req, res) => {
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      res.setHeader('content-type', 'application/json');
+      if (req.url === '/api/tags') return void res.end(JSON.stringify({ models: [{ name: 'granite4:3b', details: { family: 'granite' } }, { name: 'nomic-embed-text:latest', details: { family: 'nomic-bert' } }] }));
+      const body = JSON.parse(raw || '{}') as { model: string; input?: string[] };
+      if (req.url === '/api/embed') embedded.push(body.model);
+      res.end(JSON.stringify({ model: body.model, embeddings: [body.input ?? []].flat().map(() => [1, 0, 0]) }));
+    });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      t.app.connections.upsert({ id: 'fresh', name: 'Ollama', kind: 'ollama', baseUrl: `http://127.0.0.1:${(server.address() as { port: number }).port}` });
+      for (const c of t.app.connections.list()) if (c.kind === 'mock') t.app.connections.remove(c.id);
+      t.app.connections.setDefaults({ chat: 'fresh', embedding: null });
+      const added = await t.app.desk.add({ text: 'Lock the gate at 7 pm.', title: 'Yard rules' });
+      expect((await t.app.knowledge.wait(added.id)).status).toBe('ready');
+      expect((await t.app.desk.status()).search).toEqual({ by: 'meaning', name: 'Ollama' });
+      expect(new Set(embedded)).toEqual(new Set(['nomic-embed-text:latest']));
+    } finally { server.closeAllConnections(); server.close(); }
+  });
+});
+
 describe('sharing from a computer that keeps Studio to itself', () => {
   it('opens a second address with the team page and nothing else, and closes it again', async () => {
     model = await modelServer((kind) => nothing(kind));
