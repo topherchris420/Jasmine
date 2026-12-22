@@ -265,6 +265,6 @@ const MIGRATIONS: string[] = [
   CREATE INDEX runs_api_key ON runs (api_key_id, started_at);
   `,
   /* 7: whether a handbook answer helped, and whether its source was opened; no person is recorded */ `
-  CREATE TABLE IF NOT EXISTS desk_marks (run_id TEXT PRIMARY KEY, opened INTEGER NOT NULL DEFAULT 0, helped INTEGER);
+  CREATE TABLE desk_marks (run_id TEXT PRIMARY KEY, opened INTEGER NOT NULL DEFAULT 0, helped INTEGER);
   `,
 ];
