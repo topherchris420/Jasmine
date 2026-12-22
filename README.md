@@ -14,6 +14,10 @@ A new employee asks a question in plain English. Jasmine reads your handbook, ch
 
 When two documents disagree, Jasmine shows both and doesn’t choose. When none of them answers, Jasmine says so.
 
+<p align="center"><a href="docs/images/ask-handbook-demo.mp4"><img src="docs/images/ask-handbook-demo.gif" alt="Three questions to the sample handbook. An expense deadline: two documents disagree, and both passages are shown. Parental leave: the documents don’t answer this. Using a phone on the shop floor: the answer from page 4, then the handbook opened at the highlighted passage." width="100%"></a></p>
+
+<p align="center"><sub>The sample, replaying recorded answers. <a href="docs/images/ask-handbook-demo.mp4">Watch the video</a> (20 seconds).</sub></p>
+
 ## Use your own documents
 
 You need [Node.js 24](https://nodejs.org/) and a model. [Ollama](https://ollama.com/) runs one free on your computer.
