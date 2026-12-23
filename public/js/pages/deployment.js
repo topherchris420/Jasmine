@@ -183,7 +183,7 @@ export async function render(container, params, ctx) {
             const res = await api.post(`/api/v1/flows/${encodeURIComponent(id)}/execute`, { payload: body, mode: 'realtime' }, { timeoutMs: 150_000 });
             const ok = res.status === 'success';
             showLiveRun({ status: res.status, startedAt: new Date().toISOString(), durationMs: performance.now() - t0 });
-            fill(testOut, h('div', { class: 'row row-wrap' }, badge(ok ? `${res.statusCode ?? 200} · success` : `${res.statusCode ?? 500} · ${res.status}`, ok ? 'success' : 'danger'), h('span', { class: 'muted small' }, `${ms(performance.now() - t0)} round trip`), res.version ? h('code', { class: 'small' }, `version ${res.version.slice(0, 12)}`) : null, h('a', { href: `/logs/${res.requestId}`, 'data-link': '', class: 'small' }, 'Open the trace →')),
+            fill(testOut, h('div', { class: 'row row-wrap' }, badge(ok ? `${res.statusCode ?? 200} · success` : `${res.statusCode ?? 500} · ${res.status}`, ok ? 'success' : 'danger'), h('span', { class: 'muted small' }, `${ms(performance.now() - t0)} round trip`), res.version ? h('code', { class: 'small' }, `version ${res.version.slice(0, 12)}`) : null, h('a', { href: `/logs/${res.requestId}`, 'data-link': '', class: 'small' }, 'Open the trace')),
               ok ? null : h('div', { class: 'callout callout-danger' }, icon('alert'), h('div', {}, h('strong', {}, res.error?.code ?? 'Failed'), h('p', {}, res.error?.message ?? ''))),
               jsonPanel(res.output ?? res.result ?? null, 'Response output'));
           } catch (err) {
@@ -201,7 +201,7 @@ export async function render(container, params, ctx) {
   h('div', { class: 'stack' },
     endpoint('POST', `${base}/graphql`), endpoint('POST', `${base}/api/v1/flows/${id}/execute`), endpoint('GET', `${base}/api/v1/runs/{requestId}`), endpoint('POST',`${base}/mcp`),
     needsKey
-      ? h('div', { class: 'callout callout-info' }, icon('key'), h('div', {}, h('strong', {}, 'API key required'), h('p', {}, 'Send an execute or admin key as Authorization: Bearer <key>. '), h('a', { href: '/settings', 'data-link': '' }, 'Create a key in Settings →')))
+      ? h('div', { class: 'callout callout-info' }, icon('key'), h('div', {}, h('strong', {}, 'API key required'), h('p', {}, 'Send an execute or admin key as Authorization: Bearer <key>. '), h('a', { href: '/settings', 'data-link': '' }, 'Create a key in Settings')))
       : h('div', { class: 'callout callout-warning' }, icon('alert'), h('div', {}, h('strong', {}, 'No API key configured'), h('p', {}, 'The API accepts unauthenticated calls from anyone who can reach this server. Create an API key in Settings before exposing Jasmine beyond localhost.'))),
     snippetTabs(sn),
     h('p', { class: 'muted small' }, 'Pass "mode": "async" (GraphQL argument or REST body field) to return immediately with a requestId, then poll checkStatus / GET /api/v1/runs/{requestId}.'))));
@@ -260,7 +260,7 @@ export async function render(container, params, ctx) {
     card(h('div', { class: 'card-head' }, h('h2', {}, 'Versions')), versionsTable,
       versions.history.length ? h('details', { style: { marginTop: '10px' } }, h('summary', { class: 'small muted' }, 'Deploy history'),
         h('div', { class: 'stack-sm', style: { marginTop: '8px' } }, versions.history.map((e) => h('div', { class: 'row small' }, badge(e.action, e.action === 'undeploy' ? 'neutral' : 'accent'), e.version ? h('code', {}, e.version.slice(0, 12)) : null, h('span', { class: 'muted' }, dateTime(e.at)))))) : null),
-    card(h('div', { class: 'card-head' }, h('h2', {}, 'Recent runs'), h('a', { href: `/logs?flowId=${encodeURIComponent(id)}`, 'data-link': '', class: 'small' }, 'All logs →')),
+    card(h('div', { class: 'card-head' }, h('h2', {}, 'Recent runs'), h('a', { href: `/logs?flowId=${encodeURIComponent(id)}`, 'data-link': '', class: 'small' }, 'All logs')),
       table([
         { label: 'When', render: (r) => h('span', { class: 'nowrap' }, timeAgo(r.startedAt)) },
         { label: 'Source', render: (r) => r.source },

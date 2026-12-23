@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jasmine: ask the page</title>
+  <meta name="description" content="Ask your own documents a question and see the exact passage that answers it, highlighted. Jasmine runs on your computer with your own local model.">
+  <meta name="theme-color" content="#0f3677">
+  <link rel="canonical" href="https://jasmine-six-phi.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ask the page.">
+  <meta property="og:description" content="Jasmine answers from your own documents and shows you the passage. It runs on your computer, with your own local model.">
+  <meta property="og:url" content="https://jasmine-six-phi.vercel.app/">
+  <meta property="og:image" content="https://jasmine-six-phi.vercel.app/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The words “Ask the page.” in white on Prussian blue, beside a flowering jasmine vine and a handbook page with one passage highlighted.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-180.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="preload" href="/fonts/Kalnia-Variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Someone who has signed in to this site's workspace goes straight to it. -->
+  <script src="/js/returning.js"></script>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/print.css">
+  <link rel="stylesheet" href="/desk.css">
+  <link rel="stylesheet" href="/welcome.css">
+  <script type="module" src="/js/welcome.js"></script>
+</head>
+<body class="welcome">
+  <a class="skip-link" href="#main">Skip to the page</a>
+
+  <header class="poster print">
+    <svg class="vine" id="poster-vine" aria-hidden="true" focusable="false"></svg>
+    <nav class="w-nav" aria-label="Main">
+      <a class="w-brand" href="/" aria-label="Jasmine"><span id="brand-mark"></span><span>Jasmine</span></a>
+      <a href="#ask">Try it</a>
+      <a href="#model">What you need</a>
+      <a href="https://github.com/topherchris420/Jasmine">GitHub</a>
+      <a href="/home">Sign in</a>
+    </nav>
+    <h1 class="display">Ask <span>the</span> <span>page.</span></h1>
+    <div class="poster-foot">
+      <p>Give Jasmine your handbook, your manual, your lease. Ask in plain words. She finds the passage that answers and shows it to you, highlighted.</p>
+      <p><strong>You bring the model.</strong> Jasmine runs on your computer and needs a local AI model to answer. Don’t have one? She helps you set up a free one, about 2.4&nbsp;GB.</p>
+      <div class="poster-act">
+        <a class="w-button" href="#model">Get Jasmine</a>
+        <a class="w-link" href="#ask">Try a question first</a>
+      </div>
+    </div>
+    <div class="poster-sheet" aria-hidden="true">
+      <div class="slip"><header><strong>Employee handbook</strong><span>Page 2</span></header>
+        <p class="slip-title">Sick days</p>
+        <p><mark>If you are sick, call your shift lead at least two hours before your shift starts. Do not send a text message or an email.</mark> If your shift lead does not answer, call the shop manager.</p></div>
+    </div>
+    <svg class="vine vine-front" id="poster-front" aria-hidden="true" focusable="false"></svg>
+  </header>
+
+  <main id="main">
+    <section class="garden print print-brushed-bottom" id="ask" aria-labelledby="ask-title">
+      <div class="garden-head">
+        <h2 class="display" id="ask-title">Touch a bud</h2>
+        <p>Six questions about a small shop. It opens when the documents settle it, and stays closed when they don’t.</p>
+      </div>
+      <div class="on-vine">
+        <svg class="vine" id="garden-vine" aria-hidden="true" focusable="false"></svg>
+        <ul id="questions">
+          <li><button type="button">I’m sick and I’m on shift tomorrow morning. What do I do?</button></li>
+          <li><button type="button">How long do I have to submit an expense claim?</button></li>
+          <li><button type="button">How much parental leave do I get?</button></li>
+          <li><button type="button">What do I do when I close the shop?</button></li>
+          <li><button type="button">I cut my hand at work. What do I do?</button></li>
+          <li><button type="button">Can I use my phone on the shop floor?</button></li>
+        </ul>
+      </div>
+      <div class="garden-answer" id="answer" role="region" aria-label="Answer" aria-live="polite" tabindex="-1">
+        <p class="garden-wait">Pick a question and its page appears here.</p>
+      </div>
+      <p class="garden-note" id="recorded">These answers are recorded. No model runs on this page, and the shop is fictional. <a href="/answer-desk.html">Open the full sample</a></p>
+      <noscript><p class="garden-note">The questions need JavaScript. You can still read the sample <a href="/sample/employee-handbook.pdf">employee handbook</a>.</p></noscript>
+    </section>
+
+    <section class="model" id="model" aria-labelledby="model-title">
+      <h2 class="display" id="model-title">Bring your own model</h2>
+      <div class="model-why">
+        <p class="big">Jasmine has no cloud brain. Every answer is written by an AI model running on your computer, so you need one before she can say a word.</p>
+        <p>That is also why your documents can stay home. With a local model, nothing you add or ask leaves the machine.</p>
+      </div>
+      <figure class="blueprint">
+        <svg viewBox="0 0 640 430" role="img" aria-labelledby="bp-title">
+          <title id="bp-title">Your documents, your model and Jasmine all sit inside your computer. Nothing is connected to the internet.</title>
+          <g class="bp-line">
+            <path d="M92 40q0-16 16-16h424q16 0 16 16v266H92z"/><path d="M30 326h580l-26 44q-6 10-18 10H74q-12 0-18-10z"/><path d="M262 326q6 14 20 14h76q14 0 20-14"/>
+            <path d="M150 92h62l20 20v92h-82z"/><path d="M212 92v20h20"/><path d="M164 134h52M164 150h52M164 182h40"/>
+            <path d="M240 150h58" class="bp-flow"/><path d="M396 150h34" class="bp-flow"/>
+            <circle cx="348" cy="150" r="46"/><circle cx="348" cy="150" r="30"/><circle cx="348" cy="150" r="14"/><path d="M348 104v-14M348 196v14M302 150h-0M381 117l10-10M315 183l-10 10M315 117l-10-10M381 183l10 10"/>
+          </g>
+          <path class="bp-mark" d="M162 158h46v14h-46z"/>
+          <g transform="translate(436 104) scale(.92)" class="bp-blossom"><use href="#bp-petal"/><use href="#bp-petal" transform="rotate(72 50 50)"/><use href="#bp-petal" transform="rotate(144 50 50)"/><use href="#bp-petal" transform="rotate(216 50 50)"/><use href="#bp-petal" transform="rotate(288 50 50)"/></g>
+          <defs><path id="bp-petal" d="M50 50C41 43 37 23 50 8C60 20 62 40 50 50Z"/></defs>
+          <g class="bp-text"><text x="191" y="244">your documents</text><text x="348" y="244">your model</text><text x="482" y="244">Jasmine</text><text x="320" y="288" class="bp-small">your computer</text></g>
+        </svg>
+      </figure>
+      <div class="plant">
+        <div class="plant-head">
+          <h3>Set it up</h3>
+          <div class="os" role="group" aria-label="Your computer"><button type="button" data-os="mac" aria-pressed="true">Mac</button><button type="button" data-os="windows" aria-pressed="false">Windows</button><button type="button" data-os="linux" aria-pressed="false">Linux</button></div>
+        </div>
+        <ol>
+          <li><p><strong>Download Jasmine</strong> and unzip it somewhere it can stay.</p><p><a class="w-button w-button-ink" id="download" href="https://github.com/topherchris420/Jasmine/archive/refs/heads/master.zip">Download Jasmine</a></p></li>
+          <li data-for="mac"><p><strong>Open Start Jasmine.command.</strong> Your Mac asks you to confirm once: System Settings, then Privacy &amp; Security, then Open Anyway.</p></li>
+          <li data-for="windows" hidden><p><strong>Open Start Jasmine.bat.</strong> Windows asks you to confirm once: More info, then Run anyway.</p></li>
+          <li data-for="linux" hidden><p><strong>Run the starter</strong> in the unzipped folder: <code>sh "Start Jasmine.command"</code></p></li>
+          <li><p><strong>Say yes to a model.</strong> Jasmine helps you install <a href="https://ollama.com/">Ollama</a>, the free app that runs models, then offers two: Granite&nbsp;4 to write and Nomic Embed Text to search. Together they take about 2.4&nbsp;GB.</p></li>
+          <li><p><strong>Drop in a document and ask.</strong> Without a graphics card, a short document takes 10 to 45 seconds to answer.</p></li>
+        </ol>
+        <p class="plant-else">Already run a model? LM Studio, llama.cpp, vLLM and any OpenAI-compatible server work too. <a href="https://github.com/topherchris420/Jasmine/blob/master/docs/GUIDE.md#connect-a-model">Connect a model</a></p>
+      </div>
+    </section>
+
+    <section class="petals" aria-labelledby="petals-title">
+      <h2 class="display" id="petals-title">Five checks open it</h2>
+      <svg class="petals-flower fold" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <g data-petal="0"><path d="M50 50C41 43 37 23 50 8C60 20 62 40 50 50Z"/></g><g data-petal="1" transform="rotate(72 50 50)"><path d="M50 50C41 43 37 23 50 8C60 20 62 40 50 50Z"/></g><g data-petal="2" transform="rotate(144 50 50)"><path d="M50 50C41 43 37 23 50 8C60 20 62 40 50 50Z"/></g><g data-petal="3" transform="rotate(216 50 50)"><path d="M50 50C41 43 37 23 50 8C60 20 62 40 50 50Z"/></g><g data-petal="4" transform="rotate(288 50 50)"><path d="M50 50C41 43 37 23 50 8C60 20 62 40 50 50Z"/></g>
+        <circle cx="50" cy="50" r="3.2"/>
+      </svg>
+      <ol id="checks">
+        <li><h3>It reads</h3><p>The likeliest passages are judged one at a time. Only those that answer go on.</p></li>
+        <li><h3>It quotes</h3><p>Every quote must be in your document, letter for letter. Invented ones are thrown away.</p></li>
+        <li><h3>It compares</h3><p>Amounts, times and deadlines are compared across documents, without the model.</p></li>
+        <li><h3>It sets aside</h3><p>A passage that doesn’t answer the question by itself is left out.</p></li>
+        <li><h3>It rereads</h3><p>A summary that changes a figure, drops a “not” or turns a rule into a permission is rejected.</p></li>
+      </ol>
+      <p class="petals-honest">The checks catch many mistakes, not all. On a 60-page guide, the small model Jasmine starts with got 6 of 10 answers right, and said so all 4 times the guide had no answer. That is why the page is always beside the words. <a href="https://github.com/topherchris420/Jasmine/blob/master/docs/ANSWER_DESK.md#what-has-been-tested">Read the test results</a></p>
+    </section>
+
+    <section class="studio print print-brushed" aria-labelledby="studio-title">
+      <svg class="vine" id="studio-vine" aria-hidden="true" focusable="false"></svg>
+      <h2 class="display" id="studio-title">Then draw your own</h2>
+      <div class="studio-text">
+        <p class="big">The handbook is one workflow. Studio lets you draw others: say what you want, check the plan, run every step with your model, and share it as a chat page or an API.</p>
+        <p><a class="w-link" href="/first-workflow.html">Walk through a recorded run</a></p>
+      </div>
+      <img src="/print/studio.webp" width="1600" height="1000" loading="lazy" alt="Jasmine Studio showing a support router: an incoming message is sorted into billing, technical or other, and each branch writes its own reply.">
+    </section>
+
+    <section class="lift" aria-labelledby="lift-title">
+      <h2 class="display" id="lift-title">Lift a picture off the page</h2>
+      <div class="lift-stage" id="lift">
+        <img src="/sample/blossom.webp" width="1024" height="1024" loading="lazy" alt="A flat picture of a white jasmine blossom.">
+      </div>
+      <div class="lift-text">
+        <p>This blossom began as a flat picture. One of Jasmine’s templates shaped it into a raised relief you can turn, and it is the one thing here that needs no model at all.</p>
+        <p id="lift-hint" hidden>Drag it to turn it.</p>
+        <!-- Safari opens AR only from a link whose one child is a picture. -->
+        <div class="lift-ar" id="lift-ar" hidden><a rel="ar" href="/sample/blossom.usdz"><img src="/sample/blossom.webp" width="72" height="72" alt="Place the blossom in your room"></a><p>Tap the small one to place it in your room.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="closing print print-brushed-top">
+    <svg class="vine" id="closing-vine" aria-hidden="true" focusable="false"></svg>
+    <p class="display" aria-hidden="true">Jasmine</p>
+    <div class="closing-row">
+      <a class="w-button" href="#model">Get Jasmine</a>
+      <nav aria-label="More">
+        <a href="/answer-desk.html">Sample handbook</a>
+        <a href="https://github.com/topherchris420/Jasmine/blob/master/docs/ANSWER_DESK.md">Try it with a team</a>
+        <a href="https://github.com/topherchris420/Jasmine/blob/master/docs/GUIDE.md">Studio guide</a>
+        <a href="/home">Sign in</a>
+        <a href="https://github.com/topherchris420/Jasmine">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

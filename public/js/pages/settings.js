@@ -148,6 +148,6 @@ function exportCard() {
 }
 
 function backupCard(){
-  let passphrase='',backup=null;const file=h('input',{type:'file',accept:'.json',onChange:async e=>{try{backup=JSON.parse(await e.target.files[0].text());}catch{toast('Invalid backup file','error');}}});const status=h('div',{class:'small'});
+  let passphrase='',backup=null;const file=h('input',{type:'file','aria-label':'Backup file',accept:'.json',onChange:async e=>{try{backup=JSON.parse(await e.target.files[0].text());}catch{toast('Invalid backup file','error');}}});const status=h('div',{class:'small'});
   return card(h('h2',{},'Encrypted backup and restore'),h('p',{class:'muted'},'Includes databases, drafts, uploaded files, credentials and the encryption key. Restore creates a separate workspace so the current one stays available.'),field('Passphrase (12+ characters)',input('',v=>passphrase=v,{type:'password',autocomplete:'new-password'})),h('div',{class:'row'},button('Download encrypted backup',{onClick:async()=>{try{const result=await api.post('/api/backups',{passphrase});downloadFile(`jasmine-backup-${new Date().toISOString().slice(0,10)}.json`,pretty(result));}catch(e){toast(e.message,'error');}}}),file,button('Restore selected backup',{onClick:async()=>{if(!backup)return toast('Select a backup first','error');try{const r=await api.post('/api/backups/restore',{backup,passphrase});status.textContent=`${r.message} ${r.dataDir}`;}catch(e){toast(e.message,'error');}}})),status);
 }

@@ -55,7 +55,7 @@ function integrationCard(integration, creds, cat, refresh) {
         void refresh();
       } })))) : null,
     ['google-drive','google-sheets','gmail','onedrive','sharepoint'].includes(integration.id)?button('Connect account',{size:'sm',onClick:()=>connectAccount(integration,refresh)}):null,
-    h('div', {}, button(creds.length ? 'Add another' : 'Connect', { size: 'sm', icon: 'plus', kind: creds.length ? 'secondary' : 'primary', onClick: () => editCredential(integration, null, refresh) })));
+    h('div', {}, button(creds.length ? 'Add another' : 'Connect', { size: 'sm', icon: 'plus', onClick: () => editCredential(integration, null, refresh) })));
 }
 
 function editCredential(integration, existing, refresh) {

@@ -1,17 +1,21 @@
 import { api } from '../api.js';
+import { blossom } from '../blossom.js';
+import { bringModel } from '../bring-model.js';
 import { composer } from '../planner.js';
 import { createRunView } from '../runview.js';
 import { statusList } from '../shared.js';
 import { badge, busy, button, card, field, fill, h, icon, input, select, toast } from '../ui.js';
+import { plant, vineCanvas } from '../vine.js';
 
-/* First-time setup: three obvious ways in. Explore runs a real model-free workflow; Connect finds and tests a
-   model server from the runtime's point of view; Build starts from a description or a template. */
+/* First-time setup. A model comes first, because nothing answers without one; then four ways in. Explore runs a real
+   model-free workflow; Connect finds and tests any other model server from the runtime's point of view; Build starts from
+   a description or a template. */
 
 const PATHS = [
-  { id: 'ask', icon: 'ask', title: 'Ask your handbook', text: 'Add a handbook, checklist or PDF. Ask in plain English and see the exact passage behind every answer.', cta: 'Start asking', href: '/ask' },
-  { id: 'explore', icon: 'compass', title: 'Explore Jasmine', text: 'Run a working workflow right now. No downloads, no model and no keys.', cta: 'Start exploring' },
-  { id: 'connect', icon: 'models', title: 'Connect my AI', text: 'Find Ollama or LM Studio, or add another provider. Jasmine tests the connection and explains any problem.', cta: 'Connect a model' },
-  { id: 'build', icon: 'wand', title: 'Build something', text: 'Describe what you want in plain words, or start from a proven template.', cta: 'Start building' },
+  { id: 'ask', title: 'Ask your handbook', text: 'Add a handbook, checklist or PDF. Ask in plain English and see the exact passage behind every answer.', href: '/ask' },
+  { id: 'explore', title: 'Explore Jasmine', text: 'Run a working workflow right now. No downloads, no model and no keys.' },
+  { id: 'connect', title: 'Connect my AI', text: 'Use LM Studio, another computer or a hosted provider. Jasmine tests the connection and explains any problem.' },
+  { id: 'build', title: 'Build something', text: 'Describe what you want in plain words, or start from a proven template.' },
 ];
 
 const PROVIDERS = [
@@ -47,8 +51,7 @@ export async function render(container, _params, { navigate, query }) {
     panel.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   };
   const drawCards = () => fill(cards, PATHS.map((p) => h('button', { type: 'button', class: 'path-card', 'aria-pressed': path === p.id ? 'true' : 'false', 'aria-controls': 'setup-panel', onClick: () => choose(p.id) },
-    h('span', { class: 'path-number', 'aria-hidden': 'true' }, icon(p.icon, 20)),
-    h('div', { class: 'path-copy' }, h('h2', {}, p.title), h('p', {}, p.text)), h('span', { class: 'path-foot' }, p.cta, icon('arrowRight', 15)))));
+    blossom({ size: 54, state: path === p.id ? 'open' : 'bud' }), h('div', { class: 'path-copy' }, h('h2', {}, p.title), h('p', {}, p.text)))));
 
   const drawPanel = async () => {
     if (!path) return fill(panel);
@@ -65,20 +68,27 @@ export async function render(container, _params, { navigate, query }) {
     }
   };
 
+  const vine = vineCanvas('setup-vine');
+  const title = h('span', {}, 'needs a model.');
+  const bring = bringModel({ heading: 'h2', ask: () => choose('ask'), connect: () => choose('connect'), onChange: (status) => { title.textContent = status.state === 'ready' ? 'is ready.' : 'needs a model.'; } });
   const projectStatus = h('span', { class: 'small muted', role: 'status' });
-  container.append(h('div', { class: 'page page-narrow setup-page' },
-    h('header', { class: 'stack-sm' },
-      h('h1', {}, 'Start with one question.'),
-      h('p', { class: 'lede' }, 'Ask your handbook, or connect a model and build something of your own.')),
-    cards,
-    h('div', { id: 'setup-panel' }, panel),
-    card(h('div', { class: 'row row-wrap', style: { alignItems: 'flex-end' } },
-      h('div', { class: 'grow', style: { minWidth: '220px' } }, field('Workspace name', input(name, (v) => (name = v), { placeholder: 'My workspace', maxLength: 100 }), 'Shown in the sidebar and on your hosted pages.')),
-      button('Save name', { onClick: async (e) => busy(e.currentTarget, async () => { try { await api.put('/api/setup', { name }); window.dispatchEvent(new CustomEvent('jasmine:project', { detail: { name } })); projectStatus.textContent = 'Saved'; toast('Workspace named', 'success'); } catch (err) { projectStatus.textContent = err.message; } }) }), projectStatus)),
-    h('div', { class: 'setup-footer' }, h('p', { class: 'muted' }, 'You can come back to this guide at any time from Getting started.'),
-      button('Go to my workspace', { kind: 'primary', icon: 'arrowRight', onClick: async () => { try { await api.put('/api/setup', { name, complete: true }); location.assign('/'); } catch (error) { toast(error.message, 'error'); } } }))));
+  container.append(h('div', { class: 'setup-page' },
+    h('header', { class: 'setup-print print print-brushed-bottom' }, vine, h('h1', { class: 'display' }, 'Jasmine ', title), bring.el),
+    h('div', { class: 'page setup-body' },
+      h('div', { class: 'setup-ways' }, h('p', { class: 'setup-lede' }, 'Where would you like to start?'), cards),
+      h('div', { id: 'setup-panel' }, panel),
+      h('div', { class: 'setup-end' },
+        h('div', { class: 'setup-name' }, field('Workspace name', input(name, (v) => (name = v), { placeholder: 'My workspace', maxLength: 100 }), 'Shown in the menu and on your hosted pages.'),
+          button('Save name', { onClick: async (e) => busy(e.currentTarget, async () => { try { await api.put('/api/setup', { name }); window.dispatchEvent(new CustomEvent('jasmine:project', { detail: { name } })); projectStatus.textContent = 'Saved'; toast('Workspace named', 'success'); } catch (err) { projectStatus.textContent = err.message; } }) }), projectStatus),
+        h('div', { class: 'setup-go' }, button('Go to my workspace', { onClick: async () => { try { await api.put('/api/setup', { name, complete: true }); location.assign('/'); } catch (error) { toast(error.message, 'error'); } } }), h('p', { class: 'muted small' }, 'This guide stays in the menu under Set up.'))))));
+  plant(vine, (w, hgt) => (w < 1000 ? [] : [
+    { d: `M${w - 190} ${hgt + 20}C${w - 230} ${hgt * 0.8} ${w - 40} ${hgt * 0.66} ${w - 96} ${hgt * 0.4}S${w - 20} ${hgt * 0.1} ${w - 60} -24`, width: 4.2, leaf: 1.1, step: 54, sprays: [{ at: 0.36, side: 1, open: 1, buds: 2, scale: 1.25 }, { at: 0.56, side: -1, open: 1, buds: 2, scale: 1.3 }, { at: 0.9, side: 1, open: 2, buds: 1, scale: 1.3 }] },
+  ]), { seed: 17, now: true });
   drawCards();
+  await bring.start();
   await drawPanel();
+  if (path) panel.scrollIntoView?.({ block: 'start' });
+  return () => bring.destroy();
 }
 
 /* ---------------- Explore ---------------- */
@@ -128,11 +138,11 @@ async function explore(navigate) {
   });
   return h('div', { class: 'stack-lg' },
     card(h('div', { class: 'stack' },
-      h('div', { class: 'row' }, badge('1', 'accent'), h('h2', {}, 'Run a real workflow, no model needed')),
+      h('h2', {}, 'Run a real workflow, no model needed'),
       h('p', { class: 'muted', style: { margin: 0 } }, '“Your First API” receives a message and returns structured JSON. Watch each step run; this is the same engine that runs your deployed workflows.'),
       h('div', {}, button('Create and run it', { kind: 'primary', icon: 'play', onClick: (e) => runFirst(e.currentTarget) })), firstOut)),
     card(h('div', { class: 'stack' },
-      h('div', { class: 'row' }, badge('2', 'accent'), h('h2', {}, 'Chat with a demo assistant')),
+      h('h2', {}, 'Chat with a demo assistant'),
       h('p', { class: 'muted', style: { margin: 0 } }, 'Opens a chat workflow you can talk to in the builder. Without a connected model it uses demo responses that echo your message. They show how chat history and replies flow; they are not real AI inference.'),
       h('div', {}, button('Try the chat demo', { icon: 'chat', onClick: (e) => runChat(e.currentTarget) })), chatOut)));
 }
@@ -249,7 +259,7 @@ async function build(navigate) {
   const picks = ['first-workflow', 'getting-started', 'knowledge-qa', 'support-router', 'structured-extraction', 'daily-digest'].map((id) => templates.find((t) => t.id === id)).filter(Boolean);
   return h('div', { class: 'stack-lg' },
     card(h('div', { class: 'stack' }, h('h2', {}, 'Describe it'), composer({ navigate, autofocus: true }))),
-    h('div', { class: 'stack' }, h('div', { class: 'section-head' }, h('h2', {}, 'Or start from a proven template'), h('a', { href: '/templates', 'data-link': '' }, 'All templates →')),
+    h('div', { class: 'stack' }, h('div', { class: 'section-head' }, h('h2', {}, 'Or start from a proven template'), h('a', { href: '/templates', 'data-link': '' }, 'All templates')),
       h('div', { class: 'tiles' }, picks.map((t) => h('button', { type: 'button', class: 'tile', onClick: async (e) => busy(e.currentTarget, async () => { try { const flow = await api.post('/api/flows', { templateId: t.id }); navigate(`/flows/${encodeURIComponent(flow.id)}?from=template`); } catch (err) { toast(err.message, 'error'); } }) },
         h('div', { class: 'row spread' }, h('strong', {}, t.name), t.prerequisites?.modelFree ? badge('No model needed', 'success') : badge('Needs a model', 'neutral')),
         h('p', {}, t.useCase || t.description))))));

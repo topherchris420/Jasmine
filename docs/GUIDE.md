@@ -8,7 +8,7 @@ The first workflow is a recorded run with no account, model, or running workspac
 
 <p align="center"><img src="images/describe-plan.png" alt="Jasmine's home page: the request “Build a chatbot that answers questions about my PDFs.” has become a proposed three-step workflow (receive a message, answer from your documents, send the answer) next to a readiness checklist showing the connected model, the pdfs knowledge collection and its embedding model are ready." width="100%"></p>
 
-*Jasmine turns a request for a PDF chatbot into a reviewable plan and shows whether its model and knowledge collection are ready.*
+*Jasmine turns a request for a PDF chatbot into a reviewable plan and shows whether its model and knowledge collection are ready. The screenshots in this guide show real runs from before the blue design; the steps are the same.*
 
 Jasmine also knows herself. Ask who she is, which model is answering or what she cannot do, and she answers from measurements of the runtime rather than guesswork. Install her knowledge packs and she can explain her own documentation, the R.A.I.N. Lab (Recursive Architecture of Intelligent Nexus) she comes from, the other Vers3Dynamics projects and OpenAI's [`openai/math`](https://github.com/openai/math) results, citing what she used. [More about her self-model →](#jasmine-knows-herself)
 
@@ -42,7 +42,14 @@ npm ci
 npm start
 ```
 
-Open **[localhost:8787](http://127.0.0.1:8787)** and pick a path:
+Open **[localhost:8787](http://127.0.0.1:8787)**. The first screen says whether Jasmine has a model to answer with, and does the next step for you:
+
+- **No model app yet:** it links to [Ollama](https://ollama.com/download) and notices by itself when Ollama opens.
+- **Ollama is open but empty:** **Download** fetches `granite4:3b` to write and `nomic-embed-text` to search, about 2.4 GB together. A petal opens for each fifth of the download, and you can leave the page while it runs.
+- **You already have a model** in Ollama or LM Studio: **Use** connects it, with nothing to download.
+- **Another server, another computer or a hosted provider:** choose **Use LM Studio or another server**.
+
+Then pick a path:
 
 | | Path | What happens |
 | :-: | --- | --- |
@@ -52,9 +59,9 @@ Open **[localhost:8787](http://127.0.0.1:8787)** and pick a path:
 | 🛠️ | **Build something** | Describe what you want, or pick a template. Nothing is created until you approve the plan. |
 
 > [!TIP]
-> **Using Ollama?** Pull a chat model and an embedding model. The embedding model is what lets document search understand meaning rather than just match words.
+> **Prefer the terminal?** Pull a chat model and an embedding model yourself. The embedding model is what lets document search understand meaning rather than just match words.
 > ```bash
-> ollama pull llama3.2
+> ollama pull granite4:3b
 > ollama pull nomic-embed-text
 > ```
 
@@ -305,7 +312,7 @@ Vercel alone does not run Jasmine's SQLite workspace, scheduler or background jo
 1. Deploy the repository's Dockerfile on a persistent host and mount `/data`.
 2. Set `JASMINE_API_KEY`, `JASMINE_GATEWAY_SECRET` and the canonical HTTPS `PUBLIC_URL` on that runtime.
 3. Import this repository into Vercel, using branch **master**. Set `JASMINE_RUNTIME_URL` and the matching `JASMINE_GATEWAY_SECRET` there.
-4. Open Studio, sign in with your workspace access key, and follow **Getting started**.
+4. Open Studio, sign in with your workspace access key, and follow **Set up**.
 
 [Complete Vercel instructions, environment variables and troubleshooting →](VERCEL.md)
 

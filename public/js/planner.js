@@ -33,8 +33,8 @@ function recall() {
  */
 export function composer({ navigate, compact = false, restore = true, onCreated, autofocus = false, placeholder, initial } = {}) {
   const out = h('div', { class: 'stack-lg', 'aria-live': 'polite' });
-  const area = h('textarea', { rows: 3, 'aria-label': 'Describe what you want to build', placeholder: placeholder ?? 'Describe what you want to build. For example: “A chatbot that answers questions about our employee handbook.”', maxlength: 2000 });
-  const submit = button('Plan my workflow', { kind: 'primary', icon: 'arrowRight', onClick: () => plan() });
+  const area = h('textarea', { rows: 3, 'aria-label': 'Describe what you want to build', placeholder: placeholder ?? 'Say it the way you’d tell a colleague: “Read new support emails, sort them, and draft a reply to the urgent ones.”', maxlength: 2000 });
+  const submit = button('Plan my workflow', { kind: 'primary', size: 'lg', onClick: () => plan() });
   const defaultHint = 'Review the plan before creating a draft.';
   const hint = h('span', { class: 'muted small grow', 'aria-live': 'polite' }, defaultHint);
   const box = h('div', { class: 'compose-box' }, area, h('div', { class: 'compose-foot' }, hint, submit));

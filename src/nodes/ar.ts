@@ -77,7 +77,7 @@ export const arHandlers: NodeHandler[] = [
         f.text('name', 'Name', { placeholder: 'Desk lamp' }),
         f.num('widthCm', 'Width in centimetres', { help: 'The real width, so the product appears at the right size in AR.' }),
         f.select('finish', 'Finish', [['matte', 'Matte'], ['satin', 'Satin'], ['glossy', 'Glossy'], ['metal', 'Metal']]),
-        f.text('edgeColour', 'Edge and back colour', { placeholder: '#0b5d63', help: 'Leave empty to use the product’s average colour.' }),
+        f.text('edgeColour', 'Edge and back colour', { placeholder: '#14408c', help: 'Leave empty to use the product’s average colour.' }),
         f.select('background', 'Background', [['auto', 'Remove it'], ['keep', 'Keep the whole picture']]),
         f.num('roundness', 'Roundness (0–1)', { advanced: true, help: '0 is flat. 1 makes a disc into a half ball.' }),
         f.select('detail', 'Detail', [['light', 'Light (up to 4,000 triangles)'], ['standard', 'Standard (up to 12,000)'], ['high', 'High (up to 19,000)']], { advanced: true }),
@@ -103,7 +103,7 @@ export const arHandlers: NodeHandler[] = [
       const textureSize = Number(pick(ctx, 'textureSize', ['512', '1024', '2048'], '1024'));
       const width = between(ctx, 'widthCm', 20, 0.5, 1000), roundness = between(ctx, 'roundness', 0.5, 0, 1);
       const edgeText = str(val(ctx, 'edgeColour')).trim(), edge = edgeText ? parseColour(edgeText) : undefined;
-      if (edgeText && !edge) throw new EngineError('BAD_PAYLOAD', `“${edgeText.slice(0, 40)}” is not a colour Jasmine can read. Use a form like #0b5d63.`);
+      if (edgeText && !edge) throw new EngineError('BAD_PAYLOAD', `“${edgeText.slice(0, 40)}” is not a colour Jasmine can read. Use a form like #14408c.`);
       const depthUrl = str(val(ctx, 'depthMapUrl')).trim();
 
       const [picture, depth] = await Promise.all([loadFile(imageUrl, ctx), depthUrl ? loadFile(depthUrl, ctx) : undefined]);

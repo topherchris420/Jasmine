@@ -28,7 +28,7 @@ export async function render(container, _params, { navigate }) {
   };
   const search = input('', (q) => draw(flows.filter((f) => `${f.name} ${f.id} ${(f.tags??[]).join(' ')}`.toLowerCase().includes(q.toLowerCase()))), { placeholder: 'Search flows…', style: 'max-width: 280px' });
   draw(flows);
-  container.append(page('Workflows', 'Each workflow starts from a trigger, runs its steps and returns a result. Draft → Validated → Deployed shows where each one stands.',
+  container.append(page('Workflows', 'Each workflow starts from a trigger, runs its steps and returns a result. The status shows whether it is a draft, checked, or live.',
     [search, button('Import', { icon: 'upload', onClick: () => openCreate(navigate, 'import') }), button('New workflow', { kind: 'primary', icon: 'plus', onClick: () => openCreate(navigate, 'describe') })],
     list));
 }

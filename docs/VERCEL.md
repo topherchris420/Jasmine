@@ -4,6 +4,20 @@ Jasmine now ships a Vercel frontend and streaming API gateway. The existing Node
 
 **Importing the repository into Vercel alone does not provision that runtime.** Without the two gateway variables below, Studio shows a connection screen and the gateway returns a useful 503 instead of creating temporary data that disappears.
 
+## What visitors see
+
+The deployed site opens on a public front page. It needs no runtime, model or account: its sample answers are recorded and say so, and it explains that each person runs Jasmine with a local model of their own.
+
+| Address | What opens |
+| --- | --- |
+| `/` | The front page. Someone who has opened your workspace in this browser goes straight to Studio instead; add `?welcome` to see the front page anyway. |
+| `/home` and every other workspace address, such as `/flows` | Studio. It asks for the workspace access key, or says the workspace is asleep when the runtime can't be reached. |
+| `/answer-desk.html`, `/first-workflow.html` | Recorded samples |
+
+For a private workspace with no visitors, set `JASMINE_FRONT_DOOR=off` in Vercel and redeploy. Studio then opens at `/`, and search engines are asked to stay away. A Jasmine you run on your own computer always opens Studio at `/`.
+
+Link previews and the sitemap use the project's production address, which Vercel supplies as `VERCEL_PROJECT_PRODUCTION_URL` during the build.
+
 This release serves **one trusted workspace per runtime**. Builders sign in with their workspace admin access key, exchanged for a seven-day, revocable HttpOnly session. It is suitable for an individual or a trusted team. It is not a public multi-tenant SaaS: there is no self-registration, organization isolation, billing or per-member role system. People who only use deployed APIs/widgets do not need Studio access.
 
 ## 1. Start the persistent runtime
@@ -63,18 +77,19 @@ Set the same runtime environment and persistent directory first. Jasmine deliber
 | `JASMINE_RUNTIME_URL` | Runtime's final HTTPS **origin**, e.g. `https://your-runtime.example`. No path, query or credentials. |
 | `JASMINE_GATEWAY_SECRET` | Exactly the same gateway secret set on the runtime. Paste only the value, as one line; Studio reports a value with a line break or spaces instead of using it. |
 | `JASMINE_PROJECT_ID` | Optional, only if your runtime requires that project header |
+| `JASMINE_FRONT_DOOR` | Optional. `off` opens Studio at `/` instead of the public front page |
 
 Do **not** put `JASMINE_API_KEY`, `JASMINE_SECRET_KEY` or model-provider keys in Vercel. Do not use `NEXT_PUBLIC_` or `VITE_` prefixes for secrets. The gateway does not add an admin key: API callers must still supply their own scoped key, and browsers must sign in.
 
 4. Deploy. If Vercel assigns a different URL than expected, update `PUBLIC_URL` on the runtime to match the final Studio origin and restart the runtime.
-5. Open Studio, enter the workspace access key, and follow **Getting started**.
+5. Open Studio at `/home`, enter the workspace access key, and follow **Set up**.
 
-The Vercel build copies `public/` to `dist/` and deploys a dependency-free gateway. It intentionally skips installing the engine's SQL drivers, OCR data and native image libraries on Vercel. Those dependencies are installed on the runtime instead. The gateway contains no SQLite imports and does not use `/tmp` as workspace storage.
+The Vercel build copies `public/` to `dist/`, puts the front page at `/` and Studio in `studio.html`, and deploys a dependency-free gateway. It intentionally skips installing the engine's SQL drivers, OCR data and native image libraries on Vercel. Those dependencies are installed on the runtime instead. The gateway contains no SQLite imports and does not use `/tmp` as workspace storage.
 
 ## 3. First useful application
 
 1. Name your workspace.
-2. Optionally connect a model from Getting started or Models. Both local servers and hosted **OpenAI-compatible** APIs are supported. Enter the provider's base URL and credentials explicitly; Jasmine does not silently switch providers.
+2. Connect a model from **Set up** or **Models**. A workflow that uses AI can't run without one. **Set up** looks for one on the runtime's own machine and can download a starter model there if Ollama is running. Both local servers and hosted **OpenAI-compatible** APIs are supported. Enter the provider's base URL and credentials explicitly; Jasmine does not silently switch providers.
 3. Choose **Your First API** from Templates. It needs no model and performs no external network request.
 4. Open **Test**, send `{ "message": "Hello, Jasmine" }`, and inspect the JSON output.
 5. Select **Deploy**, open Deployments, and copy an API example.

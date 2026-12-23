@@ -121,10 +121,10 @@ describe('knowing where things stand', () => {
     expect(document.querySelectorAll('.desk-suggest li').length).toBeGreaterThanOrEqual(3);
   });
 
-  it.each([['none', 'Connect a model to get answers.'], ['demo', 'Demo responses can’t read your documents.'], ['offline', 'Ollama isn’t answering.']])('explains a model that is %s and links to the fix', async (status, message) => {
+  it.each([['none', 'Jasmine needs a model to answer.'], ['demo', 'Demo responses can’t read your documents.'], ['offline', 'Ollama isn’t answering.']])('explains a model that is %s and links to the guided setup', async (status, message) => {
     await open(state({ model: { ...LOCAL, state: status } }));
     expect(text()).toContain(message);
-    expect(document.querySelector('.desk-note a').getAttribute('href')).toBe('/setup?path=connect');
+    expect(document.querySelector('.desk-note a.btn').getAttribute('href')).toBe('/setup');
   });
 
   it('keeps matching passages useful when the model stops, without calling them an answer', async () => {

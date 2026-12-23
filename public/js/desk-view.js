@@ -1,5 +1,7 @@
 /* Ask a question, read the answer beside the passage it came from. Shared by Studio, the team page and the recorded
    sample; each supplies `ask` and `readDocument`. Document and model text only ever becomes text nodes. */
+import { blossom } from './blossom.js';
+import { plant, vineCanvas } from './vine.js';
 import { button, fill, h, icon, modal, toast } from './ui.js';
 
 const LIST = /^\s*(?:[-*•–]|(\d{1,2})[.)])\s+/;
@@ -93,6 +95,15 @@ function sheet(c, readDocument, onOpen) {
     h('footer', {}, button('Read it in the document', { kind: 'ghost', size: 'sm', icon: 'file', onClick: () => void openReader(readDocument, c.documentId, c, onOpen) })));
 }
 
+/** The plant on the printed head of an Ask page. */
+export function headVine(header) {
+  const vine = vineCanvas('desk-vine');
+  header.prepend(vine);
+  plant(vine, (w, hgt) => (w < 940 ? [] : [
+    { d: `M${w * 0.86} ${hgt + 20}C${w * 0.8} ${hgt * 0.8} ${w * 0.97} ${hgt * 0.7} ${w * 0.9} ${hgt * 0.42}S${w * 0.98} ${hgt * 0.12} ${w * 0.93} -24`, width: 4, leaf: 1.15, step: 50, sprays: [{ at: 0.44, side: 1, open: 1, buds: 2, scale: 1.3 }, { at: 0.72, side: -1, open: 2, buds: 1, scale: 1.35 }] },
+  ]), { seed: 5, now: true });
+}
+
 const STAGES = {
   waiting: () => 'Starting…',
   searching: () => 'Looking through your documents',
@@ -105,7 +116,10 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
   const send = button('Ask', { kind: 'primary', type: 'submit', class: 'desk-send' });
   const hint = h('p', { class: 'desk-hint' }, emptyHint);
   const status = h('div', { class: 'sr-only', role: 'status', 'aria-live': 'polite' });
-  const answer = h('section', { class: 'desk-answer', 'aria-label': 'Answer' });
+  // Folded while Jasmine looks, open once the words are found in a document, half open when documents disagree.
+  const bloom = blossom({ size: 76, state: 'bud', className: 'desk-bloom' });
+  const answer = h('div', { class: 'desk-said' });
+  const said = h('section', { class: 'desk-answer', 'aria-label': 'Answer' }, bloom, answer);
   const more = h('div', { class: 'desk-more' });
   const source = h('aside', { class: 'desk-source', 'aria-label': 'Source passages' });
   const chips = h('div', { class: 'desk-suggest' });
@@ -122,7 +136,7 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
   });
 
-  const el = h('div', { class: 'desk' }, h('div', { class: 'desk-top' }, form, chips), answer, source, more, earlier);
+  const el = h('div', { class: 'desk' }, h('div', { class: 'desk-top' }, form, chips), said, source, more, earlier);
 
   function drawIdle() {
     fill(answer);
@@ -154,7 +168,8 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
     const tick = setInterval(() => { const s = Math.round((Date.now() - started) / 1000); if (s >= 5) clock.textContent = `${s} seconds. A model on your own computer can need a moment.`; }, 1000);
     fill(chips);
     fill(more);
-    fill(answer, h('h2', { class: 'desk-asked' }, question), h('div', { class: 'desk-working' }, h('span', { class: 'desk-scan', 'aria-hidden': 'true' }), label, clock, button('Stop', { kind: 'ghost', size: 'sm', onClick: () => controller.abort() })));
+    bloom.dataset.state = 'working';
+    fill(answer, h('h2', { class: 'desk-asked' }, question), h('div', { class: 'desk-working' }, label, clock, button('Stop', { kind: 'ghost', size: 'sm', onClick: () => controller.abort() })));
     fill(source, h('div', { class: 'sheet sheet-waiting', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')));
     status.textContent = 'Working on it';
     try {
@@ -179,6 +194,7 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
     el.classList.remove('desk-idle');
     fill(chips);
     const heading = h('h2', { class: 'desk-asked', tabindex: '-1' }, r.question);
+    bloom.dataset.state = { answered: 'open', conflict: 'half' }[r.outcome] ?? 'bud';
     fill(answer, heading, OUTCOMES[r.outcome](r));
     fill(source, sheets(r));
     fill(more, r.outcome === 'failed' || r.outcome === 'unrecorded' ? null : tools(r));
@@ -187,7 +203,7 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
     status.textContent = '';
     if (fresh) {
       heading.focus({ preventScroll: true });
-      answer.scrollIntoView?.({ block: 'nearest', behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      said.scrollIntoView?.({ block: 'nearest', behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       field.value = '';
       grow();
     }
@@ -243,7 +259,7 @@ export function createDesk({ ask, readDocument, mark = null, suggestions = [], i
     failed: (r) => [
       h('p', { class: 'answer-text' }, r.message),
       r.detail && r.detail !== r.message ? h('p', { class: 'answer-more' }, r.detail) : null,
-      h('div', { class: 'answer-tools' }, button('Try again', { icon: 'refresh', onClick: () => void submit(r.question) }), r.offline && runHref ? h('a', { class: 'btn btn-ghost', href: '/setup?path=connect', 'data-link': '' }, 'Set up a model') : null)],
+      h('div', { class: 'answer-tools' }, button('Try again', { icon: 'refresh', onClick: () => void submit(r.question) }), r.offline && runHref ? h('a', { class: 'btn btn-ghost', href: '/setup', 'data-link': '' }, 'Set up your model') : null)],
   };
 
   function tools(r) {

@@ -55,7 +55,7 @@ export async function render(container, _params, { navigate, query }) {
   };
   const set = (k) => (v) => { f[k] = v; void load(); };
 
-  container.append(page('Logs', 'Every run with its input, output, per-node timings, model usage and errors.', [
+  container.append(page('Runs', 'Every run with its input, output, per-node timings, model usage and errors.', [
     toggle(false, (on) => {
       live = on;
       clearInterval(timer);

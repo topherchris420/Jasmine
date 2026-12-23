@@ -72,10 +72,10 @@ export async function render(container, _params, { navigate, query }) {
       const requestId = result?.requestId;
       fill(out, 
         h('div', { class: 'row' }, h('span', { class: 'badge badge-neutral' }, `HTTP ${res.status}`), result?.status ? statusBadge(result.status) : null, h('span', { class: 'muted small' }, `${ms(elapsed)} round trip`),
-          requestId ? h('a', { href: `/logs/${requestId}`, 'data-link': '', class: 'small' }, 'View run log →') : null,
+          requestId ? h('a', { href: `/logs/${requestId}`, 'data-link': '', class: 'small' }, 'View run log') : null,
           requestId && result?.status === 'in-progress' ? button('Check status', { size: 'sm', icon: 'refresh', onClick: async () => {
             const s = await api.get(`/api/v1/runs/${requestId}`);
-            fill(out, h('div', { class: 'row' }, statusBadge(s.status), h('a', { href: `/logs/${requestId}`, 'data-link': '', class: 'small' }, 'View run log →')), jsonPanel(s, 'checkStatus'));
+            fill(out, h('div', { class: 'row' }, statusBadge(s.status), h('a', { href: `/logs/${requestId}`, 'data-link': '', class: 'small' }, 'View run log')), jsonPanel(s, 'checkStatus'));
           } }) : null),
         res.status === 403 ? h('div', { class: 'callout callout-danger' }, icon('lock'), h('div', {}, h('strong', {}, 'Access Denied'), h('p', {}, 'The key is missing, revoked, or lacks the execute scope.'))) : null,
         jsonPanel(body, 'Response'));

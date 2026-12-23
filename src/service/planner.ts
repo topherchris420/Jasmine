@@ -385,7 +385,7 @@ function build(intent: IntentId, s: Signals, g: GraphBuilder, snap: WorkspaceSna
   const topic = subject ? ` about ${subject}` : '';
   const privateNote = s.local ? ' You run on the user’s own hardware; never claim to browse the internet or contact outside services.' : '';
   const chatTrigger = (name: string): Built['trigger'] => {
-    g.add('trigger', 'chatTriggerNode', { nodeName: 'Receive a message', chatConfig: { botName: t.name ?? name, greetingMessage: subject ? `Hi! Ask me anything${topic}.` : 'Hi! How can I help?', suggestions: [], colors: { primary: '#0b5d63', secondary: '#ffffff' } } }, 'Starts the workflow for every chat message and passes the conversation so far.');
+    g.add('trigger', 'chatTriggerNode', { nodeName: 'Receive a message', chatConfig: { botName: t.name ?? name, greetingMessage: subject ? `Hi! Ask me anything${topic}.` : 'Hi! How can I help?', suggestions: [], colors: { primary: '#14408c', secondary: '#ffffff' } } }, 'Starts the workflow for every chat message and passes the conversation so far.');
     return { type: 'chatTriggerNode', label: 'Chat window', howToUse: 'Test it in the builder’s chat panel now. After you deploy, share the hosted chat page or embed the widget.' };
   };
   const apiTrigger = (field: string, kind = 'string', label = 'Receive a request'): Built['trigger'] => {

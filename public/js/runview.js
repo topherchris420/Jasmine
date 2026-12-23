@@ -39,7 +39,7 @@ export function createRunView({ steps = [], onSelectNode, compact = false, onSta
         h('span', {}, icon('clock', 13), ' ', h('strong', { 'data-elapsed': status === 'running' ? '' : undefined }, ms(r?.timeTakenInSeconds !== undefined ? r.timeTakenInSeconds * 1000 : state.elapsed))),
         usage && (usage.inputTokens || usage.outputTokens) ? h('span', { title: `${num(usage.inputTokens)} in · ${num(usage.outputTokens)} out` }, h('strong', {}, num((usage.inputTokens ?? 0) + (usage.outputTokens ?? 0))), ' tokens') : null,
         models.length ? h('span', { class: 'truncate', title: models.join(', ') }, icon('models', 13), ' ', models.join(', ')) : null,
-        state.requestId && status !== 'running' ? h('a', { href: `/logs/${state.requestId}`, 'data-link': '', class: 'small', style: { marginLeft: 'auto' } }, 'Full trace →') : null),
+        state.requestId && status !== 'running' ? h('a', { href: `/logs/${state.requestId}`, 'data-link': '', class: 'small', style: { marginLeft: 'auto' } }, 'Full trace') : null),
       visible.length ? h('ol', { class: 'run-steps', 'aria-label': 'Steps' }, visible.map((id) => {
         const n = state.nodes.get(id) ?? { status: 'pending' };
         const record = detail?.nodes?.find?.((x) => x.nodeId === id);
