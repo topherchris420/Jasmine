@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "name": "Brand to AR asset",
+    "description": "Read a brand from its website and turn a product picture into a 3D asset for AR, checked against TikTok and Snapchat limits.",
+    "category": "AR and 3D",
+    "useCase": "Turn a product page into a branded 3D asset you can preview, download and use in AR tools.",
+    "input": "A web address and, if you have one, a product image",
+    "output": "Brand colours, fonts and products, a 3D preview, GLB and USDZ files, and a list of platform checks"
+  },
+  "notes": [
+    {
+      "title": "Which picture is used",
+      "color": "yellow",
+      "x": 420,
+      "y": 220,
+      "width": 360,
+      "text": "Your product image if you send one. Otherwise, the picture the page names for its product. A plain background works best."
+    },
+    {
+      "title": "After this",
+      "color": "blue",
+      "x": 420,
+      "y": 580,
+      "width": 360,
+      "text": "Nothing is uploaded. Import the GLB or the glTF from the kit into TikTok Effect House or Snapchat Lens Studio and submit your effect there."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "type": "triggerNode",
+      "position": {
+        "x": 80,
+        "y": 40
+      },
+      "data": {
+        "nodeId": "graphqlNode",
+        "trigger": true,
+        "values": {
+          "nodeName": "Start",
+          "advance_schema": {
+            "type": "object",
+            "properties": {
+              "websiteUrl": {
+                "type": "string"
+              },
+              "productImageUrl": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "websiteUrl"
+            ]
+          },
+          "responeType": "realtime"
+        }
+      }
+    },
+    {
+      "id": "brand",
+      "type": "dynamicNode",
+      "position": {
+        "x": 80,
+        "y": 220
+      },
+      "data": {
+        "nodeId": "brandKitNode",
+        "values": {
+          "nodeName": "Brand Kit",
+          "url": "{{input.output.websiteUrl}}"
+        }
+      }
+    },
+    {
+      "id": "asset",
+      "type": "dynamicNode",
+      "position": {
+        "x": 80,
+        "y": 400
+      },
+      "data": {
+        "nodeId": "arAssetNode",
+        "values": {
+          "nodeName": "AR Asset",
+          "imageUrl": "{{input.output.productImageUrl || brand.output.productImage?.url || ''}}",
+          "name": "{{(!input.output.productImageUrl && brand.output.products[0]?.name) || brand.output.name}}",
+          "widthCm": 20,
+          "finish": "satin",
+          "edgeColour": "{{brand.output.primaryColour || ''}}",
+          "background": "auto",
+          "roundness": 0.5,
+          "detail": "standard",
+          "textureSize": "1024",
+          "depthMapUrl": "",
+          "nearIsDark": false
+        }
+      }
+    },
+    {
+      "id": "check",
+      "type": "dynamicNode",
+      "position": {
+        "x": 80,
+        "y": 580
+      },
+      "data": {
+        "nodeId": "arCheckNode",
+        "values": {
+          "nodeName": "Platform Check",
+          "glbUrl": "{{asset.output.files.glb.file}}",
+          "platform": "both"
+        }
+      }
+    },
+    {
+      "id": "response",
+      "type": "dynamicNode",
+      "position": {
+        "x": 80,
+        "y": 760
+      },
+      "data": {
+        "nodeId": "graphqlResponseNode",
+        "values": {
+          "nodeName": "Response",
+          "outputMapping": {
+            "brand": "{{brand.output}}",
+            "asset": "{{asset.output}}",
+            "check": "{{check.output}}"
+          }
+        }
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "input",
+      "target": "brand"
+    },
+    {
+      "source": "brand",
+      "target": "asset"
+    },
+    {
+      "source": "asset",
+      "target": "check"
+    },
+    {
+      "source": "check",
+      "target": "response"
+    }
+  ]
+}

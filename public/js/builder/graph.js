@@ -333,6 +333,7 @@ export function mainOutputRef(node) {
     case 'evidenceAnswerNode': return `{{${id}.output.answer}}`;
     case 'agentClassifierNode': return `{{${id}.output.class}}`;
     case 'scraperNode': return `{{${id}.output.markdown}}`;
+    case 'arAssetNode': return `{{${id}.output.files.glb.file}}`;
     case 'extractFromFileNode': return `{{${id}.output.text}}`;
     case 'rssNode': return `{{${id}.output.items}}`;
     case 'searchNode': case 'hybridSearchNode': case 'fullTextSearchNode': return `{{${id}.output.searchResults[:].content}}`;
@@ -368,6 +369,8 @@ export function applySmartDefaults(def, catalog, node, sourceId) {
     case 'searchNode': case 'hybridSearchNode': case 'fullTextSearchNode': v.searchQuery = ref; break;
     case 'memoryRetrieveNode': if (trigger) v.searchQuery = mainOutputRef(trigger); break;
     case 'chunkNode': v.chunkField = ref; break;
+    case 'arAssetNode': v.imageUrl = typeOf(source) === 'brandKitNode' ? `{{${source.id}.output.productImage.url}}` : ref; break;
+    case 'arCheckNode': v.glbUrl = ref; break;
     case 'vectorizeNode': v.inputText = ref; break;
     case 'chatResponseNode': case 'askResponseNode': v.content = ref; break;
     case 'graphqlResponseNode': v.outputMapping = JSON.stringify({ result: ref }, null, 2); break;
@@ -394,6 +397,7 @@ const SUGGEST = {
   searchNode: ['LLMNode', '@response'], hybridSearchNode: ['LLMNode', '@response'], fullTextSearchNode: ['LLMNode', '@response'],
   extractFromFileNode: ['LLMNode', 'chunkNode', 'InstructorLLMNode'], scraperNode: ['LLMNode', 'chunkNode', 'InstructorLLMNode'],
   rssNode: ['LLMNode', 'forLoopNode'], apiNode: ['LLMNode', 'codeNode', '@response'], codeNode: ['LLMNode', '@response'],
+  brandKitNode: ['arAssetNode', 'LLMNode'], arAssetNode: ['arCheckNode', '@response'], arCheckNode: ['@response'],
   chunkNode: ['IndexNode', 'vectorizeNode'], vectorizeNode: ['IndexNode'], IndexNode: ['@response'],
   memoryRetrieveNode: ['LLMNode'], conditionNode: ['LLMNode', '@response'],
 };

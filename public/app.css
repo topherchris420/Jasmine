@@ -838,3 +838,28 @@ input[type="file"]::file-selector-button { min-height: 44px; margin-right: var(-
 .cell-link:hover { color: var(--accent); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media (forced-colors: active) { .btn, .node, .card, .chip, .badge, .lc { border: 1px solid CanvasText; } }
+
+/* AR results: 3D preview, downloads, platform limits, brand */
+.ar-result h3 { margin: 0; font-size: 14px; }
+.ar-result p { margin: 0; }
+.ar-result ul { list-style: none; margin: 0; padding: 0; }
+.ar-stage { position: relative; display: grid; place-items: center; height: 300px; background: var(--canvas); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.ar-stage > p { padding: 0 16px; text-align: center; }
+.ar-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; border-radius: inherit; }
+.ar-canvas:active { cursor: grabbing; }
+.ar-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ar-angles { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; }
+.ar-files { display: grid; gap: 6px; }
+.ar-files li { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; }
+.ar-files .btn { justify-content: flex-start; }
+.ar-check { border-top: 1px solid var(--border); padding-top: 10px; }
+.ar-check ul { display: grid; gap: 6px; margin-top: 8px; }
+.ar-check li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; font-size: 13px; }
+.ar-check li strong { display: block; font-weight: 500; }
+.ar-status { padding-top: 2px; }
+.ar-pass .ar-status { color: var(--success); }
+.ar-warn .ar-status { color: var(--warning); }
+.ar-fail .ar-status { color: var(--danger); }
+.ar-swatches { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.ar-swatches li { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.ar-swatch { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--border-strong); }

@@ -88,6 +88,9 @@ export const NODE_GUIDE: Record<string, NodeGuide> = {
   mssqlNode: { summary: 'Runs a query against your SQL Server database.', keywords: ['sql server', 'mssql', 'database', 'query'] },
   documentHandlingNode: { summary: 'Merges, splits or edits PDF pages and metadata.', keywords: ['pdf', 'merge', 'split', 'pages', 'document'] },
   agenticDocExtractionNode: { summary: 'Reads scanned documents and images with offline OCR, optionally into JSON.', keywords: ['ocr', 'scan', 'image', 'pdf', 'extract', 'invoice', 'receipt'] },
+  brandKitNode: { summary: 'Reads a website’s colours, fonts, logo and products.', keywords: ['brand', 'colours', 'colors', 'fonts', 'logo', 'website', 'products'] },
+  arAssetNode: { summary: 'Turns a product picture into a 3D model for AR.', keywords: ['ar', 'augmented reality', '3d', 'glb', 'gltf', 'usdz', 'model', 'filter', 'effect', 'product'] },
+  arCheckNode: { summary: 'Checks a 3D model against TikTok and Snapchat limits.', keywords: ['tiktok', 'snapchat', 'ar', 'limits', 'check', 'glb', 'lens', 'effect'] },
 };
 
 /** Which catalog nodes need which workspace resources. Shared by the planner, templates and readiness checks. */

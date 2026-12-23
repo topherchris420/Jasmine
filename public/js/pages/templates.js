@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { badge, busy, button, card, emptyState, fill, h, icon, input, page, toast } from '../ui.js';
 
-const CATEGORY_ICON = { Chat: 'chat', RAG: 'context', Agents: 'agent', Automation: 'clock', Data: 'json', Documents: 'file', 'Getting started': 'rocket' };
+const CATEGORY_ICON = { Chat: 'chat', RAG: 'context', Agents: 'agent', Automation: 'clock', Data: 'json', Documents: 'file', 'AR and 3D': 'cube', 'Getting started': 'rocket' };
 const PREREQ_ICON = { model: 'models', embedding: 'vector', collection: 'database', credential: 'key', input: 'folder', runtime: 'server' };
 
 export async function render(container, _params, { navigate }) {
