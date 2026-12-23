@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { arResultView, findArResult } from './ar-view.js';
 import { explanationCard } from './shared.js';
 import { badge, button, clear, copyButton, fill, h, icon, jsonPanel, ms, num } from './ui.js';
 
@@ -57,7 +58,18 @@ export function createRunView({ steps = [], onSelectNode, compact = false, onSta
         : h('div', { class: 'callout callout-danger' }, icon('alert'), h('div', {}, h('strong', {}, r.error?.code ?? 'Failed'), h('p', {}, r.error?.message ?? 'The run failed.')))) : null);
   };
 
+  // Redrawing a finished run keeps the 3D preview, with the angle the person turned it to.
+  let ar = null;
+  const arView = (output) => {
+    const found = findArResult(output);
+    if (!found) return null;
+    if (ar?.output !== output) ar = { output, el: arResultView(found) };
+    return ar.el;
+  };
+
   const resultView = (output) => {
+    const preview = arView(output);
+    if (preview) return h('div', { class: 'stack-sm' }, preview, h('details', {}, h('summary', { class: 'small muted' }, 'All the data'), jsonPanel(output, 'Output')));
     const text = textOutput(output);
     let showJson = text === null;
     const box = h('div', { class: 'stack-sm' });

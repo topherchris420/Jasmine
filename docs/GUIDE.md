@@ -95,7 +95,7 @@ Type a request on the home page, or pick one of the examples. Jasmine answers wi
 
 **The planner recognizes nine kinds of application:** document Q&A, summarization, classification, structured extraction, RSS digests, chat, chat with memory, document search and a general model-powered API. When a request is ambiguous it says how confident it is, lists its assumptions, and offers the other interpretations as one-click alternatives.
 
-**Prefer to start from something that already works?** The **Templates** gallery has fourteen ready-made workflows, each showing its use case, example input and output, and what it needs. Five run without any model at all: Your First API, Index a Web Page, Sync a Folder into a Knowledge Base, Offline document OCR and PDF page extraction. **Ask Jasmine** is a chat that answers as Jasmine herself, from her self-model and knowledge packs.
+**Prefer to start from something that already works?** The **Templates** gallery has sixteen ready-made workflows, each showing its use case, example input and output, and what it needs. Six run without any model at all: Your First API, Index a Web Page, Sync a Folder into a Knowledge Base, Offline document OCR, PDF page extraction and [Brand to AR asset](AR.md). **Ask Jasmine** is a chat that answers as Jasmine herself, from her self-model and knowledge packs.
 
 ## How it works
 
