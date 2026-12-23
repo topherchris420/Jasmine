@@ -1,34 +1,45 @@
 # Jasmine
 
-**Ask your handbook. See exactly where it says so.**
+## Build AI workflows you can follow.
 
-<p align="center"><a href="https://jasmine-six-phi.vercel.app/answer-desk.html"><img src="docs/images/ask-handbook.png" alt="The question “I’m sick and I’m on shift tomorrow morning. What do I do?” with a short answer on the left. On the right, page 2 of the employee handbook is open with the sentences behind the answer highlighted." width="100%"></a></p>
+Choose the model. Decide what it can read. Test each step before you share it. Jasmine is a local-first workspace for building AI tools you can inspect, from the first draft to the last run.
 
-### [Try it with a sample handbook](https://jasmine-six-phi.vercel.app/answer-desk.html)
+**[Try the sample handbook →](https://jasmine-six-phi.vercel.app/answer-desk.html)** · [Install Jasmine](#start-on-your-computer) · [Explore Studio](#build-your-own-workflow)
 
-No account and nothing to install. The sample replays answers recorded from a real model.
+### An answer is only as useful as its source.
 
-<br>
+A new hire asks what to do if they wake up sick before a shift. The Answer Desk puts the reply beside the highlighted rule, so they can read it for themselves. When two documents give different instructions, Jasmine can show both. When it can’t find a passage that answers the question, it says so.
 
-A new employee asks a question in plain English. Jasmine reads your handbook, checklists and PDFs, gives a short answer, and puts the passage it came from next to it.
+<p align="center"><a href="https://jasmine-six-phi.vercel.app/answer-desk.html"><img src="docs/images/ask-handbook.png" alt="Jasmine’s Answer Desk shows a question about calling out sick beside the highlighted rule on page 2 of the sample employee handbook." width="100%"></a></p>
 
-When two documents disagree, Jasmine shows both and doesn’t choose. When none of them answers, Jasmine says so.
+The sample replays answers recorded from a real model using a fictional handbook. No account or install. Try the expense deadline to see conflicting sources, or ask about parental leave to see what happens when the handbook is silent. [Watch the 20-second walkthrough](docs/images/ask-handbook-demo.mp4).
 
-<p align="center"><a href="docs/images/ask-handbook-demo.mp4"><img src="docs/images/ask-handbook-demo.gif" alt="Three questions to the sample handbook. An expense deadline: two documents disagree, and both passages are shown. Parental leave: the documents don’t answer this. Using a phone on the shop floor: the answer from page 4, then the handbook opened at the highlighted passage." width="100%"></a></p>
+## Build your own workflow
 
-<p align="center"><sub>The sample, replaying recorded answers. <a href="docs/images/ask-handbook-demo.mp4">Watch the video</a> (20 seconds).</sub></p>
+**Start with a plan.** Describe a tool or choose a template in Studio. Review the proposed steps and check which models and documents are connected before you approve it.
 
-## Use your own documents
+**See what ran.** Test the workflow, then open its run to see each step’s inputs, outputs, timing and model. The Answer Desk is itself a workflow you can inspect and adapt.
+
+**Share when you’re ready.** Deploy a workflow from Studio, or give a team on your network a link to ask the Answer Desk questions and read its sources without access to Studio or document settings. The desk surfaces unanswered questions, conflicting passages and answers readers marked unhelpful, so you know what to fix in the handbook.
+
+[Walk through a recorded Studio run](https://jasmine-six-phi.vercel.app/first-workflow.html) · [Studio guide](docs/GUIDE.md) · [Two-week team pilot](docs/ANSWER_DESK.md)
+
+### From a product page to an AR asset
+
+The [Brand to AR asset template](docs/AR.md) reads visual cues from a product page and turns a product photo into a raised relief with a flat back. Preview it in 3D and export GLB or USDZ without a model. It doesn’t build a full 3D replica or publish to an AR platform.
+
+## Start on your computer
 
 1. [Download Jasmine](https://github.com/topherchris420/Jasmine/archive/refs/heads/master.zip) and unzip it.
-2. Double-click **Start Jasmine.command** on a Mac, or **Start Jasmine.bat** on Windows.
-3. Drop in a handbook and ask.
+2. On macOS, open **Start Jasmine.command**. On Windows, open **Start Jasmine.bat**. On Linux, run `sh "Start Jasmine.command"` in the extracted folder.
+3. In **Ask your handbook**, try the sample first. Then choose **Add your documents** and ask a question whose answer you already know.
 
-The first start takes a few minutes. It fetches what Jasmine needs into that folder, helps you get [Ollama](https://ollama.com/) and two free models (2.4 GB), and opens the page. Jasmine isn’t signed with Apple or Microsoft yet, so [your computer will ask you to confirm the first time](docs/ANSWER_DESK.md#set-it-up).
+First start checks for Node.js 24, helps you set up [Ollama](https://ollama.com/) and offers two model downloads, about 2.4 GB together. The launchers aren’t signed. See [first-run instructions](docs/ANSWER_DESK.md#set-it-up) for macOS and Windows.
 
-<details><summary>Start from a terminal, or use another model</summary>
+<details>
+<summary>Start from a terminal or connect a different model</summary>
 
-With [Node.js 24](https://nodejs.org/) and Ollama:
+With [Node.js 24 or newer](https://nodejs.org/) and Ollama running:
 
 ```bash
 git clone https://github.com/topherchris420/Jasmine.git
@@ -39,33 +50,22 @@ ollama pull nomic-embed-text
 npm start
 ```
 
-Then open [127.0.0.1:8787/ask](http://127.0.0.1:8787/ask). LM Studio, llama.cpp, vLLM and hosted providers work too; choose one under **Models**.
+Open [the local Answer Desk](http://127.0.0.1:8787/ask) or [Studio](http://127.0.0.1:8787/). To use LM Studio, llama.cpp, vLLM or a hosted provider, connect it under **Models**. See [Connect a model](docs/GUIDE.md#connect-a-model).
 
 </details>
 
-To let your team ask, choose **Share with your team**. They get a link to a page that can only ask questions and read the sources. Jasmine then lists what to fix in your documents: questions nobody could get answered, rules that contradict each other, and answers people said didn’t help. The [pilot guide](docs/ANSWER_DESK.md) takes one team through setup, sharing and the first two weeks.
+## What stays local
 
-## Privacy
+Documents, questions and answers are saved on the machine running Jasmine. Use a local model to keep inference there. If you connect a hosted model, the Answer Desk names the host and asks before sending a question or passage. The model reading your documents has no tools.
 
-- Documents, questions and answers are stored in Jasmine’s data folder on the computer that runs it.
-- With a local model, nothing is sent anywhere else.
-- With a hosted model, Jasmine names the host and asks before it sends a question or a passage.
-- Documents are only reading material. The model that reads them is given no tools, so text in a document can’t run anything or change a file.
+A team link grants access to the desk’s documents to anyone who has the link. Share only what that group is allowed to read. Follow the [sharing guide](docs/ANSWER_DESK.md#share-it-with-one-team) before using it beyond your own computer.
 
-## Limitations
+## What to check
 
-- **Read the passage.** Every quote is checked letter for letter against the document. The short answer above it is a model’s summary, and a model can still misread.
-- Differences in amounts, times and deadlines are found by comparing the cited passages directly. Other contradictions depend on the model noticing them.
-- On a 60-page guide it had never seen, the small free model got 6 of 10 questions right, and correctly said “not in your documents” for all 4 that weren’t. The misses quoted a real passage that didn’t fit, or missed one that did.
-- Scanned pages have no text to read. Jasmine tells you which pages those are; run them through OCR first.
-- PDFs give a page number. Word and Markdown files give a section heading, because they have no fixed pages.
+- **A real quote isn’t always the right quote.** Jasmine checks that a quote appears in the source, but the summary can still misread it. Open the citation before relying on an answer.
+- **Some conflicts are easier to catch than others.** Jasmine compares cited amounts, times and deadlines directly. Other disagreements depend on the model. Scan-only pages need OCR first; citations point to a PDF page or, for formats such as Word and Markdown, a section.
+- **The benchmark is small.** On one held-out 60-page employer guide, the tested local model answered 6 of 10 answerable questions correctly and abstained on all 4 the guide didn’t answer.
 
-[What was tested with a real model, and what was tested with fixtures](docs/ANSWER_DESK.md#what-has-been-tested)
+[Methods, results and limitations](docs/ANSWER_DESK.md#what-has-been-tested)
 
-## The rest of Jasmine
-
-The answer desk is one workflow, and you can open it, change it and inspect every run. Jasmine Studio builds others: describe one, review the plan, test each step and decide when it goes live. [Read the Studio guide.](docs/GUIDE.md)
-
-One template turns a product page into [a branded 3D asset for AR](docs/AR.md), with no model needed.
-
-[Operations](docs/OPERATIONS.md), [Vercel hosting](docs/VERCEL.md), [integrations](docs/INTEGRATIONS.md), [capabilities](docs/CAPABILITIES.md), [benchmarks](docs/BENCHMARKS.md), [SDK](sdk/README.md) and [who Jasmine is](docs/SELF.md).
+[Operations](docs/OPERATIONS.md) · [Vercel hosting](docs/VERCEL.md) · [Integrations](docs/INTEGRATIONS.md) · [Capabilities](docs/CAPABILITIES.md) · [Benchmarks](docs/BENCHMARKS.md) · [SDK](sdk/README.md) · [About Jasmine](docs/SELF.md)
