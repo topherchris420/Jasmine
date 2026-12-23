@@ -66,4 +66,6 @@ To let your team ask, choose **Share with your team**. They get a link to a page
 
 The answer desk is one workflow, and you can open it, change it and inspect every run. Jasmine Studio builds others: describe one, review the plan, test each step and decide when it goes live. [Read the Studio guide.](docs/GUIDE.md)
 
+One template turns a product page into [a branded 3D asset for AR](docs/AR.md), with no model needed.
+
 [Operations](docs/OPERATIONS.md), [Vercel hosting](docs/VERCEL.md), [integrations](docs/INTEGRATIONS.md), [capabilities](docs/CAPABILITIES.md), [benchmarks](docs/BENCHMARKS.md), [SDK](sdk/README.md) and [who Jasmine is](docs/SELF.md).

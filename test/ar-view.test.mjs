@@ -40,7 +40,8 @@ describe('AR results in Studio', () => {
 
   it('still offers the downloads and checks when the preview cannot be drawn', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 403 })));
-    const el = arResultView({ asset, check });
+    const el = arResultView({ asset: { ...asset, warning: 'The outline may be wrong.' }, check });
+    expect(el.querySelector('.callout-warning').textContent).toBe('The outline may be wrong.');
     document.body.append(el);
     await vi.waitFor(() => expect(el.textContent).toContain('link has expired'));
     expect([...el.querySelectorAll('a[download]')].map((a) => [a.getAttribute('href'), a.getAttribute('download')])[0]).toEqual(['/assets/lamp.glb?token=t', 'lamp.glb']);

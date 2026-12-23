@@ -16,6 +16,8 @@ export interface CutOut {
   /** The product's bounds in pixels. */
   box: { x: number; y: number; width: number; height: number };
   method: 'transparency' | 'background colour' | 'none';
+  /** Part of the edge is so close to the background colour that it may be in the wrong place. */
+  uncertain: boolean;
 }
 
 const MAX_PIXELS = 16_000_000;
@@ -135,14 +137,12 @@ const median = (v: number[]) => v.sort((a, b) => a - b)[v.length >> 1]!;
 export function cutOut(image: Raster, mode: 'auto' | 'keep'): CutOut {
   const { width, height, data } = image;
   const total = width * height;
-  const alpha = new Uint8Array(total);
-  if (mode === 'keep') return { width, height, alpha: alpha.fill(255), box: { x: 0, y: 0, width, height }, method: 'none' };
+  if (mode === 'keep') return { width, height, alpha: new Uint8Array(total).fill(255), box: { x: 0, y: 0, width, height }, method: 'none', uncertain: false };
 
   let clear = 0;
   for (let i = 0; i < total; i++) if (data[i * 4 + 3]! < 128) clear++;
   if (clear > total * 0.002) {
-    for (let i = 0; i < total; i++) alpha[i] = data[i * 4 + 3]! < 128 ? 0 : 255;
-    return finish(width, height, alpha, 'transparency');
+    return finish(width, height, Uint8Array.from({ length: total }, (_, i) => (data[i * 4 + 3]! < 128 ? 0 : 255)), 'transparency');
   }
 
   const lab = new Float32Array(total * 3);
@@ -179,13 +179,54 @@ export function cutOut(image: Raster, mode: 'auto' | 'keep'): CutOut {
     throw bad('Jasmine could not find a plain background around the product. Use a photo on a plain background or a PNG with a transparent one, or set Background to “Keep the whole picture”.');
   }
   const noise = Math.sqrt(near.reduce((sum, i) => sum + distance(i) ** 2, 0) / near.length);
-  const tolerance = Math.min(12, 4 + 3 * noise);
+  // A perfectly even background can be told from an off-white product; a grainy one needs more room.
+  const tolerance = Math.min(12, Math.max(1.2, 1 + 4 * noise));
+  const away = Float32Array.from({ length: total }, (_, i) => distance(i));
+  const alpha = clearFrom(border, away, Math.max(4, tolerance * 1.6), width);
+  // A closer cut finds surfaces that are nearly the background colour, such as a white table top on white. It also finds
+  // the faint halo a JPEG leaves around edges, which is thin and patchy, so only solid areas are given back.
+  const faint = clearFrom(border, away, tolerance, width);
+  for (let i = 0; i < total; i++) if (alpha[i]) faint[i] = 0;
+  // A JPEG halo stays inside one 16-pixel block, so an area at least 17 pixels across is a real surface.
+  const reach = 8;
+  const solid = around(faint, width, height, reach, (n, all) => n === all);
+  const regained = around(solid, width, height, reach + 2, (n) => n > 0);
+  let disputed = 0;
+  for (let i = 0; i < total; i++) {
+    if (!faint[i] || !regained[i]) continue;
+    alpha[i] = 255;
+    disputed++;
+  }
+  if (disputed) {
+    // Pinholes left inside the returned area no longer reach the border, so they are part of the product.
+    const open = clearFrom(border, Float32Array.from(alpha), 1, width);
+    for (let i = 0; i < total; i++) if (open[i]) alpha[i] = 255;
+  }
+  const cut = finish(width, height, alpha, 'background colour');
+  return { ...cut, uncertain: disputed > cut.alpha.reduce((n, v) => n + (v ? 1 : 0), 0) * 0.05 };
+}
 
-  alpha.fill(255);
-  const queue = new Int32Array(total);
+/** Marks each pixel by how many set pixels lie in the square around it. */
+function around(mask: Uint8Array, width: number, height: number, reach: number, keep: (set: number, all: number) => boolean): Uint8Array {
+  const w = width + 1, sums = new Int32Array(w * (height + 1)), out = new Uint8Array(mask.length);
+  for (let y = 0; y < height; y++) for (let x = 0, row = 0; x < width; x++) sums[(y + 1) * w + x + 1] = sums[y * w + x + 1]! + (row += mask[y * width + x] ? 1 : 0);
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.max(0, y - reach), y1 = Math.min(height, y + reach + 1);
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.max(0, x - reach), x1 = Math.min(width, x + reach + 1);
+      if (keep(sums[y1 * w + x1]! - sums[y0 * w + x1]! - sums[y1 * w + x0]! + sums[y0 * w + x0]!, (y1 - y0) * (x1 - x0))) out[y * width + x] = 255;
+    }
+  }
+  return out;
+}
+
+/** Removes everything connected to the border that is within `limit` of the background colour. */
+function clearFrom(border: number[], away: Float32Array, limit: number, width: number): Uint8Array {
+  const alpha = new Uint8Array(away.length).fill(255);
+  const queue = new Int32Array(away.length);
   let tail = 0;
   const visit = (i: number) => {
-    if (alpha[i] && distance(i) < tolerance) {
+    if (alpha[i] && away[i]! < limit) {
       alpha[i] = 0;
       queue[tail++] = i;
     }
@@ -196,9 +237,9 @@ export function cutOut(image: Raster, mode: 'auto' | 'keep'): CutOut {
     if (x > 0) visit(i - 1);
     if (x < width - 1) visit(i + 1);
     if (i >= width) visit(i - width);
-    if (i < total - width) visit(i + width);
+    if (i < away.length - width) visit(i + width);
   }
-  return finish(width, height, alpha, 'background colour');
+  return alpha;
 }
 
 /** Drops specks much smaller than the largest piece and measures what is left. */
@@ -240,7 +281,7 @@ function finish(width: number, height: number, alpha: Uint8Array, method: CutOut
     if (y < y0) y0 = y;
     if (y > y1) y1 = y;
   }
-  return { width, height, alpha, box: { x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }, method };
+  return { width, height, alpha, box: { x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }, method, uncertain: false };
 }
 
 /* ---------------- texture ---------------- */

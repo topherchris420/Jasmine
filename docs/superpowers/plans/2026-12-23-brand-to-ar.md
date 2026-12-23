@@ -38,8 +38,8 @@
 - `readBrand(url: string, o: { fetch: typeof fetch; signal: AbortSignal }): Promise<BrandKit>`
 - `BrandKit { url, name, description, primaryColour, colours: {hex, uses, neutral, source}[], fonts: {name, uses, source}[], logo: Found | null, productImage: Found | null, products: {name, image, url, price, source}[], notes: string[] }`, `Found { url: string; source: string }`
 
-- [ ] Tests: hex/rgb/hsl/oklch parse to the expected hex; variables resolve; a `--brand-primary` beats a more frequent neutral; `JSON-LD Product` inside `@graph` is read with absolute image URLs; a failing stylesheet adds a note; no products gives `[]` and a note; a 404 page throws `UPSTREAM_HTTP`.
-- [ ] Run `npx vitest run test/ar-brand.test.ts`, see it fail, implement, see it pass, commit.
+- [x] Tests: hex/rgb/hsl/oklch parse to the expected hex; variables resolve; a `--brand-primary` beats a more frequent neutral; `JSON-LD Product` inside `@graph` is read with absolute image URLs; a failing stylesheet adds a note; no products gives `[]` and a note; a 404 page throws `UPSTREAM_HTTP`.
+- [x] Run `npx vitest run test/ar-brand.test.ts`, see it fail, implement, see it pass, commit.
 
 ### Task 2: Cut-out and relief
 
@@ -47,12 +47,12 @@
 
 **Interfaces — Produces:**
 - `decodeImage(bytes: Uint8Array, maxSide: number): Promise<Raster>`; `Raster { width, height, data: Uint8ClampedArray }`
-- `cutOut(image: Raster, mode: 'auto' | 'keep'): CutOut`; `CutOut { width, height, alpha: Uint8Array, box: {x, y, width, height}, method: 'transparency' | 'background colour' | 'none' }`
+- `cutOut(image: Raster, mode: 'auto' | 'keep'): CutOut`; `CutOut { width, height, alpha: Uint8Array, box: {x, y, width, height}, method: 'transparency' | 'background colour' | 'none', uncertain: boolean }`
 - `bakeTexture(image, cut, size): Promise<{ jpeg: Uint8Array; size: number; average: Rgb }>`
-- `buildRelief(cut: CutOut, o: { budget: number; widthMetres: number; depth: number; depthMap?: Raster; nearIsDark?: boolean }): Relief`; `Relief { front: Mesh; body: Mesh; size: [number, number, number]; triangles: number; depthSource: 'outline' | 'depth map'; heights: Raster }`; `Mesh { positions: Float32Array; normals: Float32Array; uvs: Float32Array; indices: Uint32Array }`
+- `buildRelief(cut: CutOut, o: { budget: number; widthMetres: number; roundness: number; depthMap?: Raster; nearIsDark?: boolean }): Relief`; `Relief { front: Mesh; body: Mesh; size: [number, number, number]; triangles: number; depthSource: 'outline' | 'depth map'; heights: Raster }`; `Mesh { positions: Float32Array; normals: Float32Array; uvs: Float32Array; indices: Uint32Array }`
 
-- [ ] Tests: a disc on white is cut out with a white spot inside kept; transparency is preferred when present; busy and white-on-white pictures throw `BAD_PAYLOAD` with advice; an oversized picture is refused; the disc's centre is higher than its rim; every edge of the welded mesh is shared by exactly two triangles; each budget is respected; a depth map changes the shape and `nearIsDark` flips it; the same input gives identical output.
-- [ ] Run, fail, implement, pass, commit.
+- [x] Tests: a disc on white is cut out with a white spot inside kept; transparency is preferred when present; busy and white-on-white pictures throw `BAD_PAYLOAD` with advice; an oversized picture is refused; the disc's centre is higher than its rim; every edge of the welded mesh is shared by exactly two triangles; each budget is respected; a depth map changes the shape and `nearIsDark` flips it; the same input gives identical output.
+- [x] Run, fail, implement, pass, commit.
 
 ### Task 3: File writers
 
@@ -64,9 +64,9 @@
 - `writeGlb(p: AssetParts): Uint8Array`, `writeGltf(p): { json: string; bin: Uint8Array }`, `writeUsdz(p): Uint8Array`, `writeMaterialX(p): string`, `storeZip(files: { name: string; bytes: Uint8Array }[], align?: number): Uint8Array`
 - `inspectGlb(bytes: Uint8Array): GlbFacts`; `GlbFacts { bytes, triangles, vertices, joints, textures: { width, height, bytes, mime }[] }`
 
-- [ ] Tests: GLB round-trips through `inspectGlb`; every USDZ entry is stored, starts on a 64-byte boundary and has a correct CRC; names are safe in all formats; `inspectGlb` rejects truncated or non-GLB bytes with `BAD_PAYLOAD`.
-- [ ] Check real output with the Khronos glTF validator, Pixar's `usdchecker` and MaterialX, outside the repo.
-- [ ] Commit.
+- [x] Tests: GLB round-trips through `inspectGlb`; every USDZ entry is stored, starts on a 64-byte boundary and has a correct CRC; names are safe in all formats; `inspectGlb` rejects truncated or non-GLB bytes with `BAD_PAYLOAD`.
+- [x] Check real output with the Khronos glTF validator, Pixar's `usdchecker` and MaterialX, outside the repo.
+- [x] Commit.
 
 ### Task 4: Platform limits
 
@@ -76,8 +76,8 @@
 
 Limits: TikTok 8 MB package, 1024 px and 1 MB textures, square power-of-two textures, 200,000 triangles (recommended under 20,000 per model), 50 joints. Snapchat 8 MB, 2048 px, 100,000 triangles (60,000 with joints).
 
-- [ ] Tests: one passing asset; one failure per limit; a 2048 px texture fails TikTok and passes Snapchat; `notChecked` lists memory, frame rate and content review.
-- [ ] Commit.
+- [x] Tests: one passing asset; one failure per limit; a 2048 px texture fails TikTok and passes Snapchat; `notChecked` lists memory, frame rate and content review.
+- [x] Commit.
 
 ### Task 5: Steps and templates
 
@@ -85,8 +85,8 @@ Limits: TikTok 8 MB package, 1024 px and 1 MB textures, square power-of-two text
 
 **Interfaces — Produces:** node types `brandKitNode`, `arAssetNode`, `arCheckNode`. `arAssetNode` output: `{ kind: 'ar-asset', name, files: { glb, usdz, kit }, size, triangles, depthSource, cutOut, note }`, each file `{ url, file, name, bytes }` where `file` is a `file:<id>` reference.
 
-- [ ] Tests: the template runs end to end against a fake site with no model; an explicit image wins over the page's; a refused address fails; files download with the right type; both templates compile.
-- [ ] Commit.
+- [x] Tests: the template runs end to end against a fake site with no model; an explicit image wins over the page's; a refused address fails; files download with the right type; both templates compile.
+- [x] Commit.
 
 ### Task 6: Studio preview
 
@@ -94,12 +94,12 @@ Limits: TikTok 8 MB package, 1024 px and 1 MB textures, square power-of-two text
 
 **Interfaces — Produces:** `findArResult(output)`, `sameOrigin(url)`, `parseGlb(buffer)`, `arResultView(found)`.
 
-- [ ] Tests: finds an asset at any depth and ignores other results; rewrites links to the current origin; reads the GLB the server writes; shows downloads and checks when WebGL is missing.
-- [ ] Drive it in Chromium at desktop and phone widths, light and dark, and look at the screenshots.
-- [ ] Commit.
+- [x] Tests: finds an asset at any depth and ignores other results; rewrites links to the current origin; reads the GLB the server writes; shows downloads and checks when WebGL is missing.
+- [x] Drive it in Chromium at desktop and phone widths, light and dark, and look at the screenshots.
+- [x] Commit.
 
 ### Task 7: Documentation and delivery
 
 **Files:** Create `docs/AR.md`; Modify `README.md` (one link under "The rest of Jasmine"), `docs/CAPABILITIES.md`
 
-- [ ] Run `npm run verify`, push, open a draft pull request.
+- [x] Run `npm run verify`, push, open a draft pull request.

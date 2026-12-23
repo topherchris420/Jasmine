@@ -233,6 +233,7 @@ export function arResultView({ asset, check, brand }) {
   return h('div', { class: 'ar-result stack-sm' },
     asset ? [
       h('h3', {}, asset.name),
+      asset.warning ? h('div', { class: 'callout callout-warning' }, icon('alert'), h('div', {}, asset.warning)) : null,
       preview(asset),
       h('p', { class: 'small' }, `${asset.size.widthCm} × ${asset.size.heightCm} × ${asset.size.depthCm} cm · ${num(asset.triangles)} triangles`),
       asset.note ? h('p', { class: 'muted small' }, asset.note) : null,

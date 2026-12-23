@@ -49,6 +49,14 @@ describe('cutting a product out of its background', () => {
     expect([alphaAt(cut, 100, 150), alphaAt(cut, 300, 150), alphaAt(cut, 200, 20)]).toEqual([255, 255, 0]);
   });
 
+  it('keeps an off-white product on a pure white background, and says that its edge is a close call', async () => {
+    const table = await decodeImage(onWhite((c) => { c.fillStyle = '#faf9f4'; c.fillRect(100, 60, 200, 100); c.fillStyle = '#d8d7d0'; c.fillRect(100, 160, 200, 60); c.fillStyle = '#fff'; c.fillRect(180, 157, 5, 3); }, 'jpeg'), 1024);
+    const cut = cutOut(table, 'auto');
+    expect(alphaAt(cut, 182, 158)).toBe(255);
+    expect([alphaAt(cut, 200, 100), alphaAt(cut, 200, 190), alphaAt(cut, 50, 100), cut.uncertain]).toEqual([255, 255, 0, true]);
+    expect(cutOut(await decodeImage(onWhite((c) => disc(c, 200, 150, 90, '#b3261e'), 'jpeg'), 1024), 'auto').uncertain).toBe(false);
+  });
+
   it('explains what to do about a busy background or a product that matches it', async () => {
     const busy = picture(300, 300, (c) => { for (let x = 0; x < 300; x += 20) for (let y = 0; y < 300; y += 20) { c.fillStyle = `hsl(${(x * 7 + y * 13) % 360} 80% 50%)`; c.fillRect(x, y, 20, 20); } });
     const image = await decodeImage(busy, 1024);

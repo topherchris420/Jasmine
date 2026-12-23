@@ -87,7 +87,7 @@ export const arHandlers: NodeHandler[] = [
       ],
       outputs: [
         { path: 'files.glb.url', type: 'string' }, { path: 'files.glb.file', type: 'string', description: 'For later steps' }, { path: 'files.usdz.url', type: 'string' }, { path: 'files.kit.url', type: 'string' },
-        { path: 'triangles', type: 'number' }, { path: 'size', type: 'object' }, { path: 'depthSource', type: 'string' }, { path: 'note', type: 'string' },
+        { path: 'triangles', type: 'number' }, { path: 'size', type: 'object' }, { path: 'depthSource', type: 'string' }, { path: 'note', type: 'string' }, { path: 'warning', type: 'string', description: 'Set when the outline may be wrong' },
       ],
       defaults: () => ({ imageUrl: '{{triggerNode_1.output.imageUrl}}', name: '', widthCm: 20, finish: 'satin', edgeColour: '', background: 'auto', roundness: 0.5, detail: 'standard', textureSize: '1024', depthMapUrl: '', nearIsDark: false }),
     },
@@ -138,6 +138,7 @@ export const arHandlers: NodeHandler[] = [
           size: { widthCm: cm(relief.size[0]), heightCm: cm(relief.size[1]), depthCm: cm(relief.size[2]) },
           triangles: relief.triangles, texturePx: texture.size, cutOut: cut.method, depthSource: relief.depthSource,
           note: relief.depthSource === 'depth map' ? 'The front follows your depth map. The back is flat.' : 'The shape is guessed from the outline, not measured, and the back is flat.',
+          warning: cut.uncertain ? 'Part of the product’s edge is close to the background colour, so the outline may be wrong. Check the preview. A PNG with a transparent background avoids this.' : null,
         },
       };
     },
