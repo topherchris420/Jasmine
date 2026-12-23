@@ -17,7 +17,7 @@ COPY examples ./examples
 COPY sdk ./sdk
 COPY docs ./docs
 COPY knowledge ./knowledge
-COPY README.md ./
+COPY README.md LICENSE ./
 
 RUN mkdir -p /data && chown node:node /data
 USER node

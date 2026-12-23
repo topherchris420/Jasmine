@@ -71,3 +71,9 @@ A team link grants access to the desk’s documents to anyone who has the link. 
 [Methods, results and limitations](docs/ANSWER_DESK.md#what-has-been-tested)
 
 [Operations](docs/OPERATIONS.md) · [Vercel hosting](docs/VERCEL.md) · [Integrations](docs/INTEGRATIONS.md) · [Capabilities](docs/CAPABILITIES.md) · [Benchmarks](docs/BENCHMARKS.md) · [SDK](sdk/README.md) · [About Jasmine](docs/SELF.md)
+
+## Licence
+
+Jasmine is open source under the [MIT License](LICENSE): use it, change it and share it, for work or for yourself, as long as you keep the notice.
+
+A few things inside keep their own terms: the fonts in `public/fonts` (SIL Open Font License) and the bundled [knowledge packs](knowledge/NOTICES.md). The AI model you bring has its own licence too.
