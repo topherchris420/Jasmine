@@ -315,7 +315,7 @@ function chatConfigEditor(value, set) {
     field('Bot name', input(c.botName ?? '', (v) => { c.botName = v; update(); })),
     field('Greeting', input(c.greetingMessage ?? '', (v) => { c.greetingMessage = v; update(); })),
     field('Suggested questions', stringList(c.suggestions ?? [], (v) => { c.suggestions = v; update(); })),
-    field('Accent colour', h('input', { type: 'color', class: 'input', style: 'height:34px;padding:2px', value: c.colors?.primary ?? '#0b5d63', onInput: (e) => { c.colors = { ...(c.colors ?? {}), primary: e.target.value }; update(); } })));
+    field('Accent colour', h('input', { type: 'color', class: 'input', style: 'height:34px;padding:2px', value: c.colors?.primary ?? '#14408c', onInput: (e) => { c.colors = { ...(c.colors ?? {}), primary: e.target.value }; update(); } })));
 }
 
 const CRON_PRESETS = [['*/15 * * * *', 'Every 15 min'], ['0 * * * *', 'Hourly'], ['0 9 * * *', 'Daily 9:00'], ['0 9 * * 1-5', 'Weekdays 9:00'], ['0 8 * * 1', 'Mondays 8:00']];
@@ -360,7 +360,7 @@ function editorFor(f, node, ctx, rerender) {
       const current = typeof value === 'string' ? value : value?.name ?? value?.credential_name ?? '';
       return h('div', { class: 'stack-sm' },
         asyncSelect(ctx.lookups.integrations().then((d) => d.credentials.filter((c) => c.integration === f.integration).map((c) => ({ value: c.name, label: c.name }))), current, set, { placeholder: 'Use the only configured credential' }),
-        h('a', { href: '/integrations', 'data-link': '', class: 'small' }, 'Manage credentials →'));
+        h('a', { href: '/integrations', 'data-link': '', class: 'small' }, 'Manage credentials'));
     }
     case 'flow': return asyncSelect(ctx.lookups.flows().then((fs) => fs.filter((x) => x.id !== ctx.flowId).map((x) => ({ value: x.id, label: `${x.name}${x.deployedVersion ? '' : ' (not deployed)'}` }))), value, set);
     case 'keyValue': return jsonEditor(value, set, { object: true, rows: 4 });

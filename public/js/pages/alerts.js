@@ -19,7 +19,7 @@ export async function render(container, _params, { navigate }) {
         table([
           { label: 'When', render: (e) => timeAgo(e.createdAt) },
           { label: 'Rule', render: (e) => e.ruleName },
-          { label: 'Run', render: (e) => h('a', { href: `/logs/${e.runId}`, 'data-link': '' }, `${e.flowId} →`) },
+          { label: 'Run', render: (e) => h('a', { href: `/logs/${e.runId}`, 'data-link': '' }, e.flowId) },
           { label: 'Observed', render: (e) => e.kind === 'failure' ? 'Run failed' : `${Math.round(e.value)}${e.kind === 'latency' ? ' ms' : ' tokens'}` },
           { label: 'Status', render: (e) => e.acknowledgedAt ? badge('acknowledged', 'neutral') : button('Acknowledge', { size: 'sm', onClick: async () => { await api.post(`/api/alerts/${e.id}/acknowledge`); await draw(); } }) },
         ], events, { empty: h('p', { class: 'muted' }, 'No alerts yet. Rules apply to future completed runs.') })));

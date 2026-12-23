@@ -160,37 +160,59 @@ function createScene(canvas, model, bitmap) {
   };
 }
 
-function preview(asset) {
-  const canvas = h('canvas', { class: 'ar-canvas', tabindex: 0, role: 'img', 'aria-label': `3D preview of ${asset.name}. Drag it or use the arrow keys to turn it.` });
-  const stage = h('div', { class: 'ar-stage' }, h('p', { class: 'muted small', role: 'status' }, 'Loading the 3D preview…'));
+/**
+ * A canvas showing a GLB that turns when dragged or with the arrow keys. `drift` lets it sway until someone takes over.
+ * Rejects when the file cannot be read or this browser cannot draw it.
+ */
+export async function turntable(url, name, { drift = false } = {}) {
+  const canvas = h('canvas', { class: 'ar-canvas', tabindex: 0, role: 'img', 'aria-label': `3D preview of ${name}. Drag it or use the arrow keys to turn it.` });
   const angle = { yaw: -0.55, pitch: 0.22 };
-  let paint = null;
+  let paint = null, swaying = drift;
   const turn = (yaw, pitch) => {
     Object.assign(angle, { yaw, pitch: Math.max(-1.3, Math.min(1.3, pitch)) });
     paint?.(angle.yaw, angle.pitch);
   };
+  canvas.turn = (yaw, pitch) => { swaying = false; turn(yaw, pitch); };
   let from = null;
-  canvas.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY, ...angle }; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointerdown', (e) => { swaying = false; from = { x: e.clientX, y: e.clientY, ...angle }; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener('pointermove', (e) => { if (from) turn(from.yaw + (e.clientX - from.x) * 0.01, from.pitch + (e.clientY - from.y) * 0.01); });
   for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { from = null; });
   canvas.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
     if (!step) return;
     e.preventDefault();
-    turn(angle.yaw + step[0], angle.pitch + step[1]);
+    canvas.turn(angle.yaw + step[0], angle.pitch + step[1]);
   });
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(res.status === 403 ? 'its link has expired. Run the workflow again' : `the server returned ${res.status}`);
+  const model = parseGlb(await res.arrayBuffer());
+  const bitmap = model.image ? await createImageBitmap(new Blob([model.image.bytes], { type: model.image.mime })) : null;
+  paint = createScene(canvas, model, bitmap);
+  if (!paint) throw new Error('this browser cannot draw 3D. You can still download the files');
+  new ResizeObserver(() => paint(angle.yaw, angle.pitch)).observe(canvas);
+  if (drift) {
+    // Drawn only while someone could be looking at it.
+    let visible = false, start = 0;
+    const frame = (now) => {
+      if (!swaying || !visible) return;
+      start ||= now;
+      const t = (now - start) / 1000;
+      turn(Math.sin(t * 0.55) * 0.75, 0.2 + Math.sin(t * 0.4) * 0.12);
+      requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([entry]) => { const was = visible; visible = entry.isIntersecting; if (visible && !was) requestAnimationFrame(frame); }).observe(canvas);
+  }
+  return canvas;
+}
+
+function preview(asset) {
+  const stage = h('div', { class: 'ar-stage' }, h('p', { class: 'muted small', role: 'status' }, 'Loading the 3D preview…'));
   const load = async () => {
     const url = sameOrigin(asset.files.glb.url);
     if (!url) throw new Error('the file is not stored on this Jasmine');
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(res.status === 403 ? 'its link has expired. Run the workflow again' : `the server returned ${res.status}`);
-    const model = parseGlb(await res.arrayBuffer());
-    const bitmap = model.image ? await createImageBitmap(new Blob([model.image.bytes], { type: model.image.mime })) : null;
-    paint = createScene(canvas, model, bitmap);
-    if (!paint) throw new Error('this browser cannot draw 3D. You can still download the files');
+    const canvas = await turntable(url, asset.name);
     const views = [['Front', 0, 0], ['Side', -1.45, 0.05], ['Back', Math.PI, 0]];
-    fill(stage, canvas, h('div', { class: 'ar-angles', role: 'group', 'aria-label': 'View from' }, views.map(([label, yaw, pitch]) => button(label, { size: 'sm', onClick: () => turn(yaw, pitch) }))));
-    new ResizeObserver(() => paint(angle.yaw, angle.pitch)).observe(canvas);
+    fill(stage, canvas, h('div', { class: 'ar-angles', role: 'group', 'aria-label': 'View from' }, views.map(([label, yaw, pitch]) => button(label, { size: 'sm', onClick: () => canvas.turn(yaw, pitch) }))));
   };
   load().catch((e) => fill(stage, h('p', { class: 'muted small', role: 'status' }, `The preview could not be shown: ${e.message}.`)));
   return stage;

@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { askOver, createDesk, openReader, whereText } from './desk-view.js';
+import { askOver, createDesk, headVine, openReader, whereText } from './desk-view.js';
 import { button, fill, h } from './ui.js';
 
 /* The page behind a team link: ask, and read the sources. The code stays in the address fragment, which browsers do not
@@ -13,7 +13,7 @@ async function start() {
   try {
     info = await api.post('/api/desk/team/open', { code });
   } catch (error) {
-    return fill(main, h('header', { class: 'desk-head' }, h('div', {}, h('h1', {}, error.status === 403 ? 'This link doesn’t work' : 'Can’t reach the handbook'), h('p', {}, error.status === 403 ? 'It may have been replaced or turned off. Ask the person who shared it for a new one.' : 'The computer that runs it may be off or on another network.'))), h('div', {}, button('Try again', { icon: 'refresh', kind: 'primary', onClick: start })));
+    return fill(main, h('header', { class: 'desk-head print print-brushed-bottom' }, h('div', {}, h('h1', { class: 'display' }, error.status === 403 ? 'This link doesn’t work' : 'Can’t reach the handbook'), h('p', {}, error.status === 403 ? 'It may have been replaced or turned off. Ask the person who shared it for a new one.' : 'The computer that runs it may be off or on another network.'))), h('div', {}, button('Try again', { icon: 'refresh', kind: 'primary', onClick: start })));
   }
   const readDocument = (document) => api.post('/api/desk/team/document', { code, document });
   const idle = h('div', { class: 'docs' }, h('h2', {}, 'What you can ask about'), h('ul', { class: 'docs-list' }, info.documents.map((d) => h('li', {}, h('div', { class: 'grow' }, h('button', { type: 'button', onClick: () => void openReader(readDocument, d.id, { title: d.title }) }, d.title))))));
@@ -29,8 +29,9 @@ async function start() {
   ].filter(Boolean);
   desk.setHint(`${info.hosts.length ? `Questions and passages are sent to ${info.hosts.join(' and ')}. ` : ''}Questions are saved without your name, so whoever runs this can see what the documents don’t cover and which answers helped.`);
   document.title = `Ask the handbook · ${info.name}`;
-  fill(main, h('header', { class: 'desk-head' }, h('div', {}, h('h1', {}, 'Ask the handbook'), h('p', {}, 'Ask in plain English. You get a short answer and the passage it came from.'))),
-    notes.map((n) => h('div', { class: 'desk-note' }, h('p', {}, n))), desk.el);
+  fill(main, h('header', { class: 'desk-head print print-brushed-bottom' }, h('div', {}, h('h1', { class: 'display' }, 'Ask the handbook'), h('p', {}, 'Ask in plain English. You get a short answer and the passage it came from.')),
+    notes.map((n) => h('div', { class: 'desk-note' }, h('p', {}, n)))), desk.el);
+  headVine(main.querySelector('.desk-head'));
   if (matchMedia('(pointer: fine)').matches) desk.focus();
 }
 window.addEventListener('hashchange', () => location.reload());

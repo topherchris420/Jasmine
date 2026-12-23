@@ -14,5 +14,5 @@ export async function render(container) {
       h('a', { href: 'https://github.com/topherchris420/Jasmine/blob/master/docs/VERCEL.md', class: 'btn btn-primary', target: '_blank', rel: 'noopener' }, 'Open deployment guide ↗')),
       card(h('h2', {}, 'Operating this release'), h('p', {}, 'One trusted workspace per runtime. Admins can configure integrations, files and code, so give workspace access only to people you trust.'),
         h('p', {}, report.mode === 'vercel-gateway' ? 'Vercel uploads are limited to 4 MiB. Live streams reconnect for longer runs; jobs continue on the runtime.' : 'Jobs and schedules run while the persistent runtime is online.'),
-        h('a', { href: '/settings', 'data-link': '' }, 'Manage keys and encrypted backups →')))));
+        h('a', { href: '/settings', 'data-link': '' }, 'Manage keys and encrypted backups')))));
 }

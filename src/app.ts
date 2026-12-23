@@ -3,6 +3,7 @@ import { BackupService } from './service/backup.ts';
 import { EditorAssistant } from './service/assistant.ts';
 import { WorkflowPlanner } from './service/planner.ts';
 import { ModelDiagnostics } from './service/model-diagnostics.ts';
+import { StarterModels } from './service/starter.ts';
 import { MailhookService } from './service/mailhook.ts';
 import { ExecutionStateStore } from './service/execution-state.ts';
 import { ResponseCache } from './service/cache.ts';
@@ -84,6 +85,7 @@ export class Jasmine {
   readonly assistant: EditorAssistant;
   readonly planner: WorkflowPlanner;
   readonly modelDiagnostics: ModelDiagnostics;
+  readonly starter: StarterModels;
   readonly backups: BackupService;
   readonly oauth: OAuthConnect;
   readonly mailhook: MailhookService;
@@ -165,6 +167,7 @@ export class Jasmine {
     this.assistant = new EditorAssistant(this);
     this.planner = new WorkflowPlanner(this);
     this.modelDiagnostics = new ModelDiagnostics(this);
+    this.starter = new StarterModels(this, config.fetch ? { fetch: config.fetch } : {});
     this.backups = new BackupService(this);
     this.oauth = new OAuthConnect(this);
     this.mailhook = new MailhookService(this);
@@ -317,6 +320,7 @@ export class Jasmine {
 
   async close(): Promise<void> {
     this.scheduler.stop();
+    this.starter.stop();
     clearInterval(this.retention);
     await this.mailhook.close();
     this.tables.close();

@@ -1,4 +1,4 @@
-import { createDesk, openReader } from './desk-view.js';
+import { createDesk, headVine, openReader } from './desk-view.js';
 import { button, fill, h } from './ui.js';
 
 /* The no-account sample. It replays answers recorded from a real run; nothing here calls a model or a runtime. */
@@ -24,7 +24,7 @@ async function start() {
   const readDocument = async (id) => documents.find((d) => d.id === id);
   const idle = h('div', { class: 'docs' }, h('h2', {}, 'What’s in the sample'), h('ul', { class: 'docs-list' }, documents.map((d) => h('li', {}, h('div', { class: 'grow' }, h('button', { type: 'button', onClick: () => void openReader(readDocument, d.id, { title: d.title }) }, d.title), h('small', {}, d.original.endsWith('.pdf') ? 'PDF, 4 pages' : 'Text'))))));
   const desk = createDesk({
-    suggestions: answers.map((a) => a.question), idle, readDocument, placeholder: 'Pick a question below, or type one',
+    suggestions: answers.map((a) => a.question), idle, readDocument, placeholder: 'Pick one below, or type your own',
     ask: async (question) => {
       const found = answers.find((a) => key(a.question) === key(question));
       if (found) return full(found);
@@ -37,6 +37,7 @@ async function start() {
   if (wanted) void desk.submit(wanted);
 }
 
+headVine(document.querySelector('.desk-head'));
 start().catch((error) => fill(mount, h('p', { role: 'alert' }, error.message), button('Reload', { onClick: () => location.reload() })));
 
 // Served by a running workspace rather than the public site: point straight at it.

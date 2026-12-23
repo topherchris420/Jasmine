@@ -1,96 +1,107 @@
 import { api } from '../api.js';
+import { blossom } from '../blossom.js';
+import { describeModel, placeOfModel } from '../bring-model.js';
 import { composer } from '../planner.js';
 import { lifecycleBadge, triggerChip } from '../shared.js';
-import { badge, button, card, fill, h, icon, ms, num, statusBadge, table, timeAgo } from '../ui.js';
+import { button, fill, h, icon, ms, num, timeAgo } from '../ui.js';
+import { plant, trainVine, vineCanvas } from '../vine.js';
 import { openCreate } from './flows.js';
+
+const some = (n, one, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
+/* An open flower is a run that worked, a bud is one that didn't get there. The words say it too. */
+const RUNS = { success: ['open', 'Worked'], running: ['working', 'Running'], failed: ['bud', 'Failed'], cancelled: ['bud', 'Stopped'], queued: ['working', 'Waiting'] };
 
 export async function render(container, _params, { navigate, query }) {
   const overview = await api.get('/api/overview');
-  const attention = h('div', { class: 'attention' }, h('div', { class: 'thinking' }, h('span', { class: 'spinner' }), 'Checking your workspace…'));
-  const progress = h('div', { class: 'home-progress' });
+  const model = h('div', { class: 'home-model' });
+  const steps = h('div', { class: 'home-steps' });
+  const attention = h('div');
   const flowsBox = h('div');
-  const modelsBox = h('div', { class: 'stack-sm' }, h('span', { class: 'spinner' }));
+  const vine = vineCanvas('home-vine');
+  const runsVine = vineCanvas('vine-ink');
   const w = overview.week;
+  const runs = overview.recent.slice(0, 6);
+  const runList = h('ul', {}, runs.map((r) => {
+    const [state, word] = RUNS[r.status] ?? ['bud', r.status];
+    return h('li', {}, h('a', { href: `/logs/${r.id}`, 'data-link': '' }, blossom({ size: 62, state }),
+      h('span', {}, h('strong', { dataset: { flow: r.flowId } }, r.flowId), h('small', {}, `${word} ${timeAgo(r.startedAt)}${r.durationMs ? `, in ${ms(r.durationMs)}` : ''}`))));
+  }));
 
-  container.append(h('div', { class: 'page home-page' },
-    h('header', { class: 'workspace-heading' },
-      h('span', {}, overview.project.name), h('span', { 'aria-hidden': 'true' }, '/'), h('span', {}, 'Overview')),
-    h('div', { class: 'home-top' },
-    h('section', { class: 'hero', 'aria-labelledby': 'home-title' },
-      h('h1', { id: 'home-title' }, 'What are you building?'),
-      h('p', { class: 'lede' }, 'Describe the job. Jasmine will propose a workflow for you to review.'),
-      composer({ navigate, initial: query?.get('describe') || undefined }),
-      h('div', { class: 'hero-alt' },
-        h('a', { href: '/ask', 'data-link': '' }, 'Ask your handbook', icon('arrowRight', 14)),
-        h('a', { href: '/templates', 'data-link': '' }, 'Browse templates', icon('arrowRight', 14)),
-        h('a', { href: '#', onClick: (e) => { e.preventDefault(); void openCreate(navigate, 'blank'); } }, 'Open a blank canvas', icon('arrowRight', 14)))),
-    h('aside', { class: 'home-aside', 'aria-label': 'Workspace setup' }, progress,
-      h('section', { class: 'home-connections' }, h('div', { class: 'card-head' }, h('h2', {}, 'Model connections'), h('a', { href: '/models', 'data-link': '', class: 'small' }, 'Manage →')), modelsBox))),
-    h('div', { class: 'home-work' },
-      h('section', { class: 'home-section' }, h('div', { class: 'card-head' }, h('div', {}, h('h2', {}, 'Your workflows'), h('p', {}, `${overview.flows} total · ${overview.deployed} deployed`)), h('a', { href: '/flows', 'data-link': '', class: 'small' }, 'All workflows →')), flowsBox),
-      h('section', { class: 'home-section' }, h('div', { class: 'card-head' }, h('h2', {}, 'Needs attention')), attention)),
-    h('div', { class: 'grid grid-4 stats', role: 'group', 'aria-label': 'Last 7 days' },
-      stat('Runs · 7 days', num(w.runs), w.runs ? `${Math.round((w.successRate ?? 0) * 100)}% succeeded` : 'No runs yet'),
-      stat('Median latency', ms(w.p50Ms), w.p95Ms ? `p95 ${ms(w.p95Ms)}` : 'Appears after your first run'),
-      stat('Tokens · 7 days', num(w.inputTokens + w.outputTokens), `${num(w.llmCalls)} model calls`),
-      stat('Knowledge', num(overview.collections), overview.collections ? 'collections' : 'Upload documents under Knowledge')),
-    h('section', { class: 'home-section' }, h('div', { class: 'card-head' }, h('h2', {}, 'Recent runs'), h('a', { href: '/logs', 'data-link': '', class: 'small' }, 'All runs →')),
-        table([
-          { label: 'When', render: (r) => h('span', { class: 'nowrap' }, timeAgo(r.startedAt)) },
-          { label: 'Workflow', render: (r) => r.flowId },
-          { label: 'Source', class: 'hide-sm', render: (r) => h('span', { class: 'muted' }, r.source) },
-          { label: 'Status', render: (r) => statusBadge(r.status) },
-          { label: 'Duration', class: 'num', render: (r) => ms(r.durationMs) },
-        ], overview.recent, { onRowClick: (r) => navigate(`/logs/${r.id}`), empty: h('p', { class: 'muted' }, 'Runs appear here as soon as a workflow is tested or called.') }))));
+  container.append(h('div', { class: 'home-page' },
+    h('section', { class: 'home-print print print-brushed-bottom', 'aria-labelledby': 'home-title' }, vine,
+      h('h1', { id: 'home-title', class: 'display' }, 'What should ', h('span', {}, 'Jasmine do?')),
+      h('div', { class: 'home-compose' }, composer({ navigate, initial: query?.get('describe') || undefined })),
+      h('p', { class: 'home-ways' }, 'Or ', h('a', { href: '/ask', 'data-link': '' }, 'ask your handbook'), ', ', h('a', { href: '/templates', 'data-link': '' }, 'start from a template'), ', or ',
+        h('button', { type: 'button', class: 'linkish', onClick: () => void openCreate(navigate, 'blank') }, 'open a blank canvas'), '.'),
+      model),
+    h('div', { class: 'page home-body' },
+      steps,
+      h('section', { class: 'home-runs', 'aria-labelledby': 'runs-title' },
+        h('div', { class: 'home-title' }, h('h2', { id: 'runs-title', class: 'display' }, 'Lately'), runs.length ? h('a', { href: '/logs', 'data-link': '' }, 'See every run') : null),
+        h('p', { class: 'home-week' }, week(w)),
+        runs.length ? h('div', { class: 'on-vine' }, runsVine, runList) : null),
+      h('section', { class: 'home-flows', 'aria-labelledby': 'flows-title' },
+        h('div', { class: 'home-title' }, h('h2', { id: 'flows-title', class: 'display' }, 'Your workflows'), overview.flows ? h('a', { href: '/flows', 'data-link': '' }, overview.flows === 1 ? 'See it' : `See all ${overview.flows}`) : null),
+        flowsBox, attention))));
 
-  // Slower checks (model reachability) fill in after the page is usable.
-  const [flows, models, alerts] = await Promise.all([
+  plant(vine, (width, height) => (width < 940 ? [] : [
+    { d: `M${width * 0.9} ${height + 20}C${width * 0.84} ${height * 0.86} ${width * 0.99} ${height * 0.7} ${width * 0.91} ${height * 0.46}S${width * 0.99} ${height * 0.16} ${width * 0.95} -24`, width: 4, leaf: 1.15, step: 52, sprays: [{ at: 0.36, side: -1, open: 1, buds: 2, scale: 1.25 }, { at: 0.62, side: 1, open: 2, buds: 2, scale: 1.4 }, { at: 0.84, side: -1, open: 2, buds: 1, scale: 1.2 }] },
+  ]), { seed: 9, now: true });
+  if (runs.length) trainVine(runList, runsVine, { seed: 21 });
+
+  // Slower checks (is the model answering?) fill in once the page is usable.
+  let gone = false;
+  void Promise.all([
     api.get('/api/flows').catch(() => []),
     api.get('/api/models').catch(() => []),
+    api.get('/api/models/starter').catch(() => null),
     api.get('/api/alerts?unread=true&limit=50').catch(() => ({ events: [] })),
-  ]);
-  const real = models.filter((m) => m.kind !== 'builtin' && m.kind !== 'mock');
-  const realChat = real.some((m) => m.ok && m.models.some((x) => x.kind === 'chat'));
-  const ranOk = overview.recent.some((r) => r.status === 'success') || (w.success ?? 0) > 0;
+  ]).then(([flows, models, starter, alerts]) => {
+    if (gone) return;
+    const real = models.filter((m) => m.kind !== 'builtin' && m.kind !== 'mock');
+    const answers = starter ? starter.state === 'ready' : real.some((m) => m.ok && m.models.some((x) => x.kind === 'chat'));
+    for (const name of runList.querySelectorAll('[data-flow]')) name.textContent = flows.find((f) => f.id === name.dataset.flow)?.name ?? name.textContent;
 
-  const steps = [
-    { done: realChat, label: 'Connect a model', href: '/setup?path=connect' },
-    { done: flows.length > 0, label: 'Create a workflow', href: '/' },
-    { done: ranOk, label: 'Run a successful test', href: flows[0] ? `/flows/${encodeURIComponent(flows[0].id)}?panel=test` : '/setup?path=explore' },
-    { done: overview.deployed > 0, label: 'Deploy it', href: '/deployments' },
-  ];
-  const done = steps.filter((s) => s.done).length;
-  if (done < steps.length) {
-    fill(progress, card(h('div', { class: 'row spread row-wrap' },
-      h('div', {}, h('h2', {}, 'Get up and running'), h('p', { class: 'small muted', style: { margin: '2px 0 0' } }, `${done} of ${steps.length} complete`)),
-      h('div', { class: 'progress-track' }, steps.map((s) => h('a', { href: s.href, 'data-link': '', class: ['progress-step', s.done ? 'done' : ''], style: { textDecoration: 'none' } }, h('span', { class: 'dot' }, icon('check', 11)), s.label)))),
-    h('div', { class: 'progress-bar', style: { marginTop: '12px' }, role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': steps.length, 'aria-valuenow': done, 'aria-label': 'Setup progress' }, h('span', { style: { width: `${(done / steps.length) * 100}%` } }))));
-  }
+    if (starter) {
+      const view = describeModel(starter);
+      fill(model, blossom({ size: 46, state: view.mark }), h('p', {}, answers ? [h('strong', {}, starter.server.model), ` answers ${placeOfModel(starter)}.`] : [h('strong', {}, view.title), starter.download?.running ? '' : ' Nothing can answer until there is one.']),
+        h('a', { href: answers ? '/models' : '/setup', 'data-link': '', class: answers ? undefined : 'btn btn-primary' }, answers ? 'Change it' : starter.download?.running ? 'See the download' : 'Set up your model'));
+    }
 
-  const items = [];
-  for (const f of flows.filter((x) => x.lifecycle?.state === 'failed')) items.push({ kind: 'danger', icon: 'alert', title: `${f.name} needs attention`, detail: f.lifecycle.detail, href: f.lifecycle.runId ? `/logs/${f.lifecycle.runId}` : `/flows/${encodeURIComponent(f.id)}`, action: f.lifecycle.runId ? 'See what failed' : 'Open' });
-  for (const m of real.filter((x) => !x.ok)) items.push({ kind: 'warning', icon: 'wifiOff', title: `${m.name} is not reachable`, detail: m.error ?? 'The model server did not answer.', href: `/models?diagnose=${encodeURIComponent(m.connection)}`, action: 'Diagnose' });
-  if (!realChat) items.push({ kind: 'info', icon: 'models', title: 'No AI model is connected yet', detail: real.length ? 'Your connections are offline or have no chat model.' : 'Workflows can run with demo responses, but no AI inference happens until you connect a model.', href: '/setup?path=connect', action: 'Connect a model' });
-  if (alerts.events?.length) items.push({ kind: 'warning', icon: 'logs', title: `${alerts.events.length} unread monitoring alert${alerts.events.length === 1 ? '' : 's'}`, detail: alerts.events[0]?.ruleName ? `Latest: ${alerts.events[0].ruleName}` : '', href: '/alerts', action: 'Review' });
-  for (const f of flows.filter((x) => x.lifecycle?.state === 'deployed' && x.draftChanged)) items.push({ kind: 'info', icon: 'deploy', title: `${f.name} has undeployed changes`, detail: 'Callers still get the live version until you deploy the draft.', href: `/flows/${encodeURIComponent(f.id)}`, action: 'Review' });
-  fill(attention, items.length
-    ? items.slice(0, 8).map((i) => h('div', { class: ['attention-item', i.kind] }, h('span', { class: 'icon-wrap' }, icon(i.icon, 16)), h('div', { class: 'grow' }, h('strong', {}, i.title), i.detail ? h('div', { class: 'small muted truncate', title: i.detail }, i.detail) : null), h('a', { href: i.href, 'data-link': '', class: 'btn btn-sm btn-secondary' }, i.action)))
-    : h('div', { class: 'callout callout-success' }, icon('checkCircle'), h('div', {}, h('strong', {}, 'Everything looks good'), h('p', {}, overview.deployed ? `${overview.deployed} deployed workflow${overview.deployed === 1 ? ' is' : 's are'} live and your models are reachable.` : 'Models are reachable and nothing is failing.'))));
+    const ran = overview.recent.some((r) => r.status === 'success') || (w.success ?? 0) > 0;
+    const list = [
+      { done: answers, label: 'Bring a model', href: '/setup' },
+      { done: flows.length > 0, label: 'Make a workflow', href: '/templates' },
+      { done: ran, label: 'Run it', href: flows[0] ? `/flows/${encodeURIComponent(flows[0].id)}?panel=test` : '/setup?path=explore' },
+      { done: overview.deployed > 0, label: 'Put it to work', href: '/deployments' },
+    ];
+    const done = list.filter((s) => s.done).length;
+    if (done < list.length) fill(steps, h('ol', { 'aria-label': `Getting going: ${done} of ${list.length} done` }, list.map((s) => h('li', { class: s.done ? 'done' : undefined }, blossom({ size: 40, state: s.done ? 'open' : 'bud' }), h('a', { href: s.href, 'data-link': '' }, s.label), h('small', {}, s.done ? 'Done' : 'Not yet')))));
 
-  const recent = [...flows].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 4);
-  fill(flowsBox, recent.length
-    ? h('div', { class: 'stack-sm' }, recent.map((f) => h('a', { href: `/flows/${encodeURIComponent(f.id)}`, 'data-link': '', class: 'attention-item', style: { color: 'inherit', textDecoration: 'none' } },
-      h('div', { class: 'grow' }, h('strong', { class: 'truncate', style: { display: 'block' } }, f.name), h('div', { class: 'small muted row' }, triggerChip(f.trigger), h('span', {}, `· edited ${timeAgo(f.updatedAt)}`))), lifecycleBadge(f))))
-    : h('div', { class: 'empty home-empty' }, h('h3', {}, 'Your first workflow starts here.'), h('p', {}, 'Describe an idea above, or choose a template to get moving.'), button('Browse templates', { onClick: () => navigate('/templates') })));
+    const items = [];
+    for (const f of flows.filter((x) => x.lifecycle?.state === 'failed')) items.push({ kind: 'danger', icon: 'alert', title: `${f.name} needs attention`, detail: f.lifecycle.detail, href: f.lifecycle.runId ? `/logs/${f.lifecycle.runId}` : `/flows/${encodeURIComponent(f.id)}`, action: f.lifecycle.runId ? 'See what failed' : 'Open' });
+    // The default model has its own line at the top of the page.
+    for (const m of real.filter((x) => !x.ok && x.connection !== overview.defaults.chat)) items.push({ kind: 'warning', icon: 'wifiOff', title: `${m.name} isn’t answering`, detail: m.error, href: `/models?diagnose=${encodeURIComponent(m.connection)}`, action: 'Find out why' });
+    if (alerts.events?.length) items.push({ kind: 'warning', icon: 'logs', title: some(alerts.events.length, 'unread alert'), detail: alerts.events[0]?.ruleName ? `Latest: ${alerts.events[0].ruleName}` : '', href: '/alerts', action: 'Review' });
+    for (const f of flows.filter((x) => x.lifecycle?.state === 'deployed' && x.draftChanged)) items.push({ kind: 'info', icon: 'deploy', title: `${f.name} has changes that aren’t live`, detail: 'Callers get the live version until you deploy the draft.', href: `/flows/${encodeURIComponent(f.id)}`, action: 'Review' });
+    fill(attention, items.length ? [h('h3', { class: 'attention-title' }, 'Needs a look'), h('div', { class: 'attention' }, items.slice(0, 8).map((i) => h('div', { class: ['attention-item', i.kind] }, h('span', { class: 'icon-wrap' }, icon(i.icon, 16)), h('div', { class: 'grow' }, h('strong', {}, i.title), i.detail ? h('div', { class: 'small muted', title: i.detail }, i.detail) : null), h('a', { href: i.href, 'data-link': '', class: 'btn btn-sm' }, i.action))))] : null);
 
-  fill(modelsBox, models.length ? models.map((m) => h('div', { class: 'connection-summary' },
-    h('div', { class: 'row spread' }, h('strong', {}, m.name), badge(m.ok ? 'online' : 'offline', m.ok ? 'success' : 'danger')),
-    h('div', { class: 'row row-wrap small muted' },
-      h('span', {}, m.ok ? `${m.models.length} model${m.models.length === 1 ? '' : 's'}` : (m.error ?? 'Not reachable')),
-      m.kind === 'mock' ? badge('demo only', 'warning') : null,
-      overview.defaults.chat === m.connection ? badge('default', 'accent') : null))) : h('p', { class: 'muted' }, 'No connections yet.'));
+    const recent = [...flows].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 5);
+    fill(flowsBox, recent.length
+      ? h('ul', { class: 'home-list' }, recent.map((f) => h('li', {}, h('a', { href: `/flows/${encodeURIComponent(f.id)}`, 'data-link': '' }, f.name), h('small', {}, triggerChip(f.trigger), `edited ${timeAgo(f.updatedAt)}`), lifecycleBadge(f))))
+      : [h('p', { class: 'home-week' }, 'Nothing here yet. Describe a job above, or take a finished one and make it yours.'), button('Browse templates', { onClick: () => navigate('/templates') })]);
+  });
+  return () => { gone = true; };
 }
 
-function stat(label, value, note) {
-  return h('div', { class: 'stat' }, h('div', { class: 'stat-label' }, label), h('div', { class: 'stat-value' }, value), h('div', { class: 'stat-note' }, note));
+/** The week in a sentence. */
+function week(w) {
+  if (!w.runs) return 'Nothing has run this week. Runs show up here the moment a workflow is tested or called.';
+  const tokens = w.inputTokens + w.outputTokens;
+  const worked = Math.round((w.successRate ?? 0) * 100);
+  return [
+    `${some(w.runs, 'run')} this week, ${w.runs === 1 ? (worked ? 'and it worked' : 'and it didn’t finish') : worked === 100 ? 'and every one worked' : worked === 0 ? 'and none finished' : `and ${worked}% of them worked`}.`,
+    w.p50Ms && w.runs > 1 ? ` Half finished within ${ms(w.p50Ms)}.` : '',
+    w.llmCalls ? ` Your model was asked ${w.llmCalls === 1 ? 'once' : `${num(w.llmCalls)} times`} and handled ${num(tokens)} tokens.` : '',
+  ].join('');
 }

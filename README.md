@@ -4,7 +4,9 @@
 
 Choose the model. Decide what it can read. Test each step before you share it. Jasmine is a local-first workspace for building AI tools you can inspect, from the first draft to the last run.
 
-**[Try the sample handbook →](https://jasmine-six-phi.vercel.app/answer-desk.html)** · [Install Jasmine](#start-on-your-computer) · [Explore Studio](#build-your-own-workflow)
+**You bring the model.** Jasmine has no AI of her own and no cloud service behind her. She answers with a model running on your computer, and helps you set up a free one if you don’t have it yet.
+
+**[Meet Jasmine](https://jasmine-six-phi.vercel.app/)** · [Try the sample handbook](https://jasmine-six-phi.vercel.app/answer-desk.html) · [Install Jasmine](#start-on-your-computer) · [Explore Studio](#build-your-own-workflow)
 
 ### An answer is only as useful as its source.
 
@@ -34,7 +36,7 @@ The [Brand to AR asset template](docs/AR.md) reads visual cues from a product pa
 2. On macOS, open **Start Jasmine.command**. On Windows, open **Start Jasmine.bat**. On Linux, run `sh "Start Jasmine.command"` in the extracted folder.
 3. In **Ask your handbook**, try the sample first. Then choose **Add your documents** and ask a question whose answer you already know.
 
-First start checks for Node.js 24, helps you set up [Ollama](https://ollama.com/) and offers two model downloads, about 2.4 GB together. The launchers aren’t signed. See [first-run instructions](docs/ANSWER_DESK.md#set-it-up) for macOS and Windows.
+**You need a local model before Jasmine can answer.** First start checks for Node.js 24, helps you set up [Ollama](https://ollama.com/) and offers two free model downloads, about 2.4 GB together. If you skip that, **Set up** in Studio shows how far along you are and does the next step: it notices when Ollama opens, downloads the models, or uses one you already have. The launchers aren’t signed. See [first-run instructions](docs/ANSWER_DESK.md#set-it-up) for macOS and Windows.
 
 <details>
 <summary>Start from a terminal or connect a different model</summary>
@@ -69,3 +71,9 @@ A team link grants access to the desk’s documents to anyone who has the link. 
 [Methods, results and limitations](docs/ANSWER_DESK.md#what-has-been-tested)
 
 [Operations](docs/OPERATIONS.md) · [Vercel hosting](docs/VERCEL.md) · [Integrations](docs/INTEGRATIONS.md) · [Capabilities](docs/CAPABILITIES.md) · [Benchmarks](docs/BENCHMARKS.md) · [SDK](sdk/README.md) · [About Jasmine](docs/SELF.md)
+
+## Licence
+
+Jasmine is open source under the [MIT License](LICENSE): use it, change it and share it, for work or for yourself, as long as you keep the notice.
+
+A few things inside keep their own terms: the fonts in `public/fonts` (SIL Open Font License) and the bundled [knowledge packs](knowledge/NOTICES.md). The AI model you bring has its own licence too.

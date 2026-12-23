@@ -37,7 +37,7 @@ export async function render(container, _params, { navigate }) {
             ? badge('Nothing to set up', 'success')
             : [template.prerequisites?.modelFree ? badge('No model needed', 'success') : null, ...prereqs.map(p => h('span', { class: 'badge badge-outline' }, icon(PREREQ_ICON[p.kind] ?? 'info', 12), p.label))])),
         h('div', { class: 'template-meta' }, h('span', {}, `${template.definition.nodes.length} steps`), h('span', {}, 'Opens as a draft you can edit')),
-        button('Use template →', { onClick: event => create(template, event) }));
+        button('Use template', { onClick: event => create(template, event) }));
     }) : emptyState('search', 'No matching templates', 'Try another category or search term, or describe what you want on the home page.', button('Describe it instead', { onClick: () => navigate('/') })));
   };
   container.append(page('Templates', 'A working starting point. Check the inputs, outputs and requirements, then make it yours.',

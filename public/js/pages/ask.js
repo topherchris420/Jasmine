@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { askOver, createDesk, openReader, placeOf, whereText } from '../desk-view.js';
+import { askOver, createDesk, headVine, openReader, placeOf, whereText } from '../desk-view.js';
 import { busy, button, confirmDialog, field, fill, h, icon, input, modal, timeAgo, toast } from '../ui.js';
 
 /* Ask your handbook: add documents, ask, and read the answer beside its source. */
@@ -21,9 +21,10 @@ export async function render(container, _params, { query }) {
   const use = h('section', { class: 'gaps hidden', 'aria-labelledby': 'use-title' });
   const live = h('div', { class: 'sr-only', role: 'status' });
   const read = (id) => api.get(`/api/desk/documents/${encodeURIComponent(id)}`);
-  fill(page, h('header', { class: 'desk-head' },
-    h('div', {}, h('h1', {}, 'Ask your handbook'), h('p', {}, 'Ask in plain English. Jasmine answers from your documents and shows you where it says so.')), chips), notes, body, gaps, use, live);
+  fill(page, h('header', { class: 'desk-head print print-brushed-bottom' },
+    h('div', {}, h('h1', { class: 'display' }, 'Ask your handbook'), h('p', {}, 'Ask in plain English. Jasmine answers from your documents and shows you where it says so.')), chips, notes), body, gaps, use, live);
   container.append(page);
+  headVine(page.querySelector('.desk-head'));
 
   /* ---------- status ---------- */
 
@@ -43,14 +44,14 @@ export async function render(container, _params, { query }) {
       state.documents.length ? chip(waiting ? 'busy' : failed ? 'warn' : 'ok', waiting ? `Reading ${plural(waiting, 'document')}…` : failed ? `${plural(failed, 'document')} couldn’t be read` : sample() ? 'Sample handbook' : plural(state.documents.length, 'document'), { onClick: openDocuments }) : null,
       model.state === 'ready' ? chip('ok', `${model.model ?? model.name} ${whereText(model)}`.trim(), { href: '/models', title: 'Model settings' })
         : model.state === 'offline' ? chip('warn', `${model.name} isn’t answering`, { href: `/models?diagnose=${encodeURIComponent(model.connectionId)}` })
-          : chip('warn', model.state === 'demo' ? 'Demo responses only' : 'No model yet', { href: '/setup?path=connect' }),
+          : chip('warn', model.state === 'demo' ? 'Demo responses only' : 'No model yet', { href: '/setup' }),
       own().length ? button(state.team ? 'Shared with your team' : 'Share with your team', { icon: 'pointer', onClick: openTeam }) : null);
 
     const list = [];
     if (sample()) list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, 'You’re asking a fictional shop’s handbook.'), ' Its rules aren’t real. The sample is removed when you add a document of your own.'), button('Add your documents', { size: 'sm', onClick: openDocuments })));
-    if (state.documents.length && model.state === 'none') list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, 'Connect a model to get answers.'), ' A free one can run on this computer with Ollama or LM Studio.'), h('a', { class: 'btn btn-primary btn-sm', href: '/setup?path=connect', 'data-link': '' }, 'Connect a model')));
-    if (state.documents.length && model.state === 'demo') list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, 'Demo responses can’t read your documents.'), ' They return fixed text, so Jasmine won’t show them as answers here.'), h('a', { class: 'btn btn-primary btn-sm', href: '/setup?path=connect', 'data-link': '' }, 'Connect a model')));
-    if (state.documents.length && model.state === 'offline') list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, `${model.name} isn’t answering.`), ' Start it and this page will notice. Until then you can read the documents and find passages that share your words.'), h('div', { class: 'row' }, h('a', { class: 'btn btn-primary btn-sm', href: '/setup?path=connect', 'data-link': '' }, 'Set up a model'), button('Check again', { size: 'sm', icon: 'refresh', onClick: (e) => busy(e.currentTarget, refresh) }))));
+    if (state.documents.length && model.state === 'none') list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, 'Jasmine needs a model to answer.'), ' It’s yours, and it runs on your computer. She can help you set up a free one.', sample() ? [' Until then, you can ', h('a', { href: '/answer-desk.html' }, 'read recorded answers'), ' about this sample.'] : null), h('a', { class: 'btn btn-primary btn-sm', href: '/setup', 'data-link': '' }, 'Set up your model')));
+    if (state.documents.length && model.state === 'demo') list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, 'Demo responses can’t read your documents.'), ' They return fixed text, so Jasmine won’t show them as answers here.'), h('a', { class: 'btn btn-primary btn-sm', href: '/setup', 'data-link': '' }, 'Set up your model')));
+    if (state.documents.length && model.state === 'offline') list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, `${model.name} isn’t answering.`), ' Start it and this page will notice. Until then you can read the documents and find passages that share your words.'), h('div', { class: 'row' }, h('a', { class: 'btn btn-primary btn-sm', href: '/setup', 'data-link': '' }, 'Set up your model'), button('Check again', { size: 'sm', icon: 'refresh', onClick: (e) => busy(e.currentTarget, refresh) }))));
     const scans = state.documents.filter((d) => d.unreadablePages.length);
     for (const d of scans) list.push(h('div', { class: 'desk-note' }, h('p', {}, h('strong', {}, `${d.title}: ${d.unreadablePages.length === 1 ? 'page' : 'pages'} ${d.unreadablePages.join(', ')} can’t be read.`), ' They have no text, so they may be scans. Jasmine can’t answer from them.')));
     fill(notes, list);

@@ -3,10 +3,10 @@
 // when nothing else can be reached, and it can stand in for an embedded widget.
 
 const STATES = {
-  offline: { status: 503, eyebrow: 'Offline for now', heading: noun => `This ${noun} is resting.`, lede: 'It runs on its owner’s own machine, and that machine isn’t reachable right now.' },
-  timeout: { status: 504, eyebrow: 'No answer yet', heading: noun => `This ${noun} didn’t answer in time.`, lede: 'It runs on its owner’s own machine, which didn’t respond in time just now.' },
-  unconfigured: { status: 503, eyebrow: 'Not connected yet', heading: noun => `This ${noun} isn’t connected yet.`, lede: 'It runs on its owner’s own machine, and this site hasn’t been connected to it.' },
-  missing: { status: 404, eyebrow: 'Page not found', heading: (noun, app) => `This ${app} isn’t available.`, lede: 'The link may be mistyped, or its owner hasn’t published it yet or has turned it off. If someone shared it with you, ask them for a current link.' },
+  offline: { status: 503, title: 'Offline for now', heading: noun => `This ${noun} is resting.`, lede: 'It runs on its owner’s own machine, and that machine isn’t reachable right now.' },
+  timeout: { status: 504, title: 'No answer yet', heading: noun => `This ${noun} didn’t answer in time.`, lede: 'It runs on its owner’s own machine, which didn’t respond in time just now.' },
+  unconfigured: { status: 503, title: 'Not connected yet', heading: noun => `This ${noun} isn’t connected yet.`, lede: 'It runs on its owner’s own machine, and this site hasn’t been connected to it.' },
+  missing: { status: 404, title: 'Page not found', heading: (noun, app) => `This ${app} isn’t available.`, lede: 'The link may be mistyped, or its owner hasn’t published it yet or has turned it off. If someone shared it with you, ask them for a current link.' },
 };
 
 // Jasmine, drawn: five pinwheel petals, closed into a bud while the machine is away. It opens when the machine answers.
@@ -16,29 +16,27 @@ const MARK = `<svg class="mark" viewBox="0 0 100 100" aria-hidden="true" focusab
 }<circle class="heart" cx="50" cy="50" r="4.5"/></svg>`;
 
 const STYLE = `
-:root{--bg:#fafbfc;--text:#18282e;--text-2:#43565f;--text-3:#5c7079;--accent:#0b5d63;--accent-text:#fff;--petal:#fff;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#111719;--text:#e7eeeb;--text-2:#b4c1bd;--text-3:#92a09b;--accent:#6fcfc7;--accent-text:#052523;--petal:#f2efe6;color-scheme:dark}}
+:root{--bg:#0f3677;--text:#f5f9ff;--text-2:#cfdef7;--text-3:#b3c8ee;--accent:#fff;--accent-text:#0f3677;--petal:#fff;--bud:#f6c6d5;--ease:cubic-bezier(.2,.7,.2,1);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--text);font:16px/1.6 "IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:35rem;margin:0 auto;padding:56px 24px 24px}
-.mark{width:76px;height:76px;margin:0 0 30px -4px;overflow:visible}
-.petal{fill:var(--petal);stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;transform-box:view-box;transform-origin:50px 50px;transition:transform .9s var(--ease),fill .9s var(--ease)}
-.heart{fill:var(--accent)}
-[data-heal] .petal{fill:color-mix(in srgb,var(--accent) 12%,var(--petal));transform:rotate(-46deg) scale(.62)}
-[data-heal] .mark{animation:breathe 4s ease-in-out infinite}
-[data-heal].bloom .petal{fill:var(--petal);transform:none}
-[data-heal].bloom .mark{animation:none}
-[data-state=missing] .petal{fill:none;stroke:var(--text-3)}
-[data-state=missing] .heart{fill:var(--text-3)}
-@keyframes breathe{50%{transform:scale(1.07);opacity:.8}}
-.eyebrow{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-h1{margin:0 0 14px;font-size:clamp(26px,6.4vw,34px);line-height:1.2;font-weight:600;letter-spacing:-.025em;text-wrap:balance}
+.mark{width:104px;height:104px;margin:0 0 26px -10px;overflow:visible}
+.petal{fill:var(--petal);transform-box:view-box;transform-origin:50px 50px;transition:transform .9s var(--ease),fill .9s var(--ease)}
+.heart{fill:var(--bg);transform-box:view-box;transform-origin:50px 50px;transition:transform .5s .35s}
+g:nth-of-type(1){--fold:0deg}g:nth-of-type(2){--fold:-62deg}g:nth-of-type(3){--fold:-124deg}g:nth-of-type(4){--fold:124deg}g:nth-of-type(5){--fold:62deg}
+.petal{fill:var(--bud);transform:rotate(var(--fold)) scale(.7,1.24)}
+.heart{transform:scale(0)}
+[data-heal] .petal{animation:breathe 2.6s ease-in-out infinite alternate}
+.bloom .petal{fill:var(--petal);transform:none;animation:none}
+.bloom .heart{transform:none}
+@keyframes breathe{to{transform:rotate(calc(var(--fold)*.84)) scale(.8,1.22)}}
+h1{margin:0 0 16px;font:400 clamp(34px,8.4vw,54px)/1.02 "Bodoni 72",Didot,"Playfair Display",Georgia,serif;letter-spacing:-.03em;text-wrap:balance}
 p{margin:0 0 12px;color:var(--text-2)}
 .owner{margin-top:10px;font-size:14px;color:var(--text-3)}
 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px;margin-top:22px}
-.button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:8px;background:var(--accent);color:var(--accent-text);font-weight:600;text-decoration:none}
-.button:hover{filter:brightness(1.1)}
+.button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:22px 22px 22px 4px;background:var(--accent);color:var(--accent-text);font-weight:600;text-decoration:none}
+.button:hover{background:var(--text-2)}
 .next{font-size:14px;color:var(--text-3);font-variant-numeric:tabular-nums}
 .status{min-height:1.6em;margin:14px 0 0;font-size:14px;color:var(--text-3)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -134,13 +132,12 @@ export function noticePage({ app, state }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${words.eyebrow} · Jasmine</title>
+<title>${words.title} · Jasmine</title>
 <style nonce="${nonce}">${STYLE}</style>
 </head>
 <body>
 <main>
 ${MARK}
-<p class="eyebrow">${words.eyebrow}</p>
 <h1>${words.heading(kind === 'search' ? 'search' : 'assistant', kind)}</h1>
 <p>${words.lede}</p>
 ${heal ? `<p>This page checks again by itself and opens the ${kind} as soon as it answers.</p>

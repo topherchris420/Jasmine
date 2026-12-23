@@ -1,6 +1,7 @@
 import { createServer } from 'node:http';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ollamaModels, pullModel } from '../scripts/launch.mjs';
+import { ollamaModels } from '../scripts/launch.mjs';
+import { pullModel } from '../src/llm/ollama-pull.ts';
 
 let server;
 const serve = (handler) => new Promise((resolve) => { server = createServer(handler).listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`)); });

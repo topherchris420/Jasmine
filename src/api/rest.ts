@@ -312,6 +312,11 @@ export function registerRest(router: Router, app: Jasmine): void {
   /* Troubleshooting runs on the runtime, where model requests originate. Unsaved addresses are probed, never stored. */
   router.post('/api/models/diagnose', 'admin', async (req) => app.modelDiagnostics.diagnose(await req.json(16_000)));
   router.post('/api/models/discover', 'admin', () => app.modelDiagnostics.discover());
+  /** The guided way to a first model: what is there, use it, or download the free one through Ollama. */
+  router.get('/api/models/starter', 'admin', () => app.starter.status());
+  router.post('/api/models/starter/use', 'admin', () => app.starter.use());
+  router.post('/api/models/starter/download', 'admin', async () => new Reply(202, await app.starter.start()));
+  router.delete('/api/models/starter/download', 'admin', () => { app.starter.stop(); return app.starter.status(); });
   router.put('/api/models/defaults', 'admin', async (req) => {
     const body = await req.json<{ chat?: string | null; embedding?: string | null }>();
     app.connections.setDefaults(body);

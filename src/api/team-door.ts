@@ -6,7 +6,7 @@ import { registerTeam } from './desk.ts';
 import { clientIp, errorBody, HANDLED, readBody, readJson, Reply, Router, send, statusFor, type Req } from './http.ts';
 
 /** All a teammate's browser may load. Studio, its API and every other file are not on this server at all. */
-const FILES = /^\/(?:desk\.html|app\.css|desk\.css|favicon\.svg|js\/(?:team-desk|desk-view|api|ui)\.js|fonts\/[\w-]+\.woff2)$/;
+const FILES = /^\/(?:desk\.html|app\.css|desk\.css|print\.css|favicon\.svg|js\/(?:team-desk|desk-view|api|ui|blossom|vine)\.js|print\/(?:edge-\w+|wash)\.webp|fonts\/[\w-]+\.woff2)$/;
 
 type SendFile = (name: string, method: string, res: http.ServerResponse) => Promise<void>;
 

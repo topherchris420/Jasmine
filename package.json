@@ -19,7 +19,7 @@
     "build:vercel": "node scripts/build-vercel.mjs"
   },
   "author": "",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "devDependencies": {
     "@types/mailparser": "^3.9.0",
