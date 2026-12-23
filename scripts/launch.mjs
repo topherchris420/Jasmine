@@ -6,10 +6,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { pullModel, STARTER_MODEL as MODEL, STARTER_SEARCH_MODEL as SEARCH_MODEL } from '../src/llm/ollama-pull.ts';
 
-export const MODEL = 'granite4:3b';
-/** Finds passages by meaning, so “throwing up” reaches the rule about vomiting. */
-export const SEARCH_MODEL = 'nomic-embed-text';
 const EMBEDS = /embed|minilm|bge|rerank/i;
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const say = (text = '') => process.stdout.write(`${text}\n`);
@@ -25,35 +23,6 @@ export async function ollamaModels(base) {
   } catch {
     return 'none';
   }
-}
-
-/** Downloads a model through Ollama and reports whole percents. */
-export async function pullModel(base, model, onPercent) {
-  const res = await fetch(`${base}/api/pull`, { method: 'POST', body: JSON.stringify({ model }) });
-  if (!res.ok || !res.body) throw new Error(`Ollama answered ${res.status}`);
-  let rest = '';
-  let done = false;
-  const sizes = new Map();
-  const line = (text) => {
-    if (!text.trim()) return;
-    const event = JSON.parse(text);
-    if (event.error) throw new Error(event.error);
-    if (event.total) {
-      sizes.set(event.digest, [event.completed ?? 0, event.total]);
-      const [got, total] = [...sizes.values()].reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]);
-      onPercent?.(Math.floor((got / total) * 100));
-    }
-    if (event.status === 'success') done = true;
-  };
-  const decoder = new TextDecoder();
-  for await (const chunk of res.body) {
-    rest += decoder.decode(chunk, { stream: true });
-    const lines = rest.split('\n');
-    rest = lines.pop();
-    lines.forEach(line);
-  }
-  line(rest);
-  if (!done) throw new Error('The download stopped before it finished');
 }
 
 function install() {

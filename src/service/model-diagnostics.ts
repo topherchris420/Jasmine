@@ -101,7 +101,7 @@ export class ModelDiagnostics {
     this.app = app;
   }
 
-  private get hosted(): boolean {
+  get hosted(): boolean {
     const env = this.app.config.env ?? {};
     return !!env['JASMINE_GATEWAY_SECRET'] || (env['PUBLIC_URL'] ?? '').startsWith('https://');
   }
@@ -182,7 +182,7 @@ export class ModelDiagnostics {
     } else {
       add('chat', 'Chat model available', chat.length ? 'pass' : 'fail', chat.length ? `${chat.length} chat model(s): ${chat.slice(0, 5).map((m) => m.id).join(', ')}` : 'The server lists no chat model.');
       add('embedding', 'Embedding model available', embedding.length ? 'pass' : 'warn', embedding.length ? `${embedding.map((m) => m.id).slice(0, 4).join(', ')}` : 'Needed only to search documents by meaning. Built-in keyword embeddings work without one.');
-      if (!chat.length) hints.push({ title: 'Install a chat model', steps: kind === 'ollama' ? ['Run “ollama pull llama3.2” (about 2 GB) or another model that fits your hardware.', 'Then test the connection again.'] : ['Download and load a chat model in your server (LM Studio: Discover tab).', 'Then test the connection again.'] });
+      if (!chat.length) hints.push({ title: 'Install a chat model', steps: kind === 'ollama' ? ['Run “ollama pull granite4:3b” (about 2 GB) or another model that fits your hardware.', 'Then test the connection again.'] : ['Download and load a chat model in your server (LM Studio: Discover tab).', 'Then test the connection again.'] });
       if (!embedding.length) hints.push({ title: 'Optional: add an embedding model for document search', steps: kind === 'ollama' ? ['Run “ollama pull nomic-embed-text” (about 270 MB).'] : ['Load an embedding model such as nomic-embed-text in your server.'] });
     }
     const vision = chat.some((m) => m.capabilities.includes('vision'));
