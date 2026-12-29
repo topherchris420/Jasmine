@@ -1,3 +1,5 @@
+<div align="center">
+
 # Jasmine
 
 ## Build AI workflows you can follow.
@@ -6,7 +8,11 @@ Choose the model. Decide what it can read. Test each step before you share it. J
 
 **You bring the model.** Jasmine has no AI of her own and no cloud service behind her. She answers with a model running on your computer, and helps you set up a free one if you don’t have it yet.
 
-**[Meet Jasmine](https://jasmine-six-phi.vercel.app/)** · [Try the sample handbook](https://jasmine-six-phi.vercel.app/answer-desk.html) · [Install Jasmine](#start-on-your-computer) · [Explore Studio](#build-your-own-workflow)
+**[Try the sample handbook](https://jasmine-six-phi.vercel.app/answer-desk.html)** · [Meet Jasmine](https://jasmine-six-phi.vercel.app/) · [Install Jasmine](#start-on-your-computer) · [Explore Studio](#build-your-own-workflow)
+
+</div>
+
+## Showcases
 
 ### An answer is only as useful as its source.
 
@@ -17,6 +23,10 @@ A new hire asks what to do if they wake up sick before a shift. The Answer Desk 
 The sample replays answers recorded from a real model using a fictional handbook. No account or install. Try the expense deadline to see conflicting sources, or ask about parental leave to see what happens when the handbook is silent. [Watch the 20-second walkthrough](docs/images/ask-handbook-demo.mp4).
 
 ## Build your own workflow
+
+<p align="center"><a href="https://jasmine-six-phi.vercel.app/first-workflow.html"><img src="docs/images/describe-plan.png" alt="A proposed three-step PDF chatbot workflow beside a checklist of the connected model, knowledge collection, and embedding model." width="900" /></a></p>
+
+*Recorded Studio screenshot from before the blue design; the workflow steps are the same. [Studio guide](docs/GUIDE.md).*
 
 **Start with a plan.** Describe a tool or choose a template in Studio. Review the proposed steps and check which models and documents are connected before you approve it.
 
