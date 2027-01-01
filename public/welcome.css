@@ -47,7 +47,7 @@
 .slip-faint { background: #e4ecfa; }
 
 /* ---------- the garden ---------- */
-.garden { display: grid; grid-template: "head answer" auto "stem answer" auto "note note" auto / minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 72px); padding: 90px var(--gutter) 170px; margin-top: -1px; scroll-margin-top: 0; }
+.garden { display: grid; grid-template: "head answer" auto "stem answer" auto "note ." auto / minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 clamp(28px, 4vw, 72px); padding: 90px var(--gutter) 170px; margin-top: -1px; scroll-margin-top: 0; }
 .garden-head { grid-area: head; max-width: 34rem; padding-bottom: 40px; z-index: 1; }
 .garden h2 { font-size: clamp(44px, 6.2vw, 104px); margin: 0 0 20px -.03em; }
 .garden-head p { font-size: 19px; color: var(--on-print-2); max-width: 30rem; }
